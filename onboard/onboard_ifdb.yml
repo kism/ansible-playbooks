@@ -1,5 +1,5 @@
 ---
-- name: Basic setup for influxdb
+- name: Basic setup for InfluxDB
   hosts: all
   become: true
   collections:
@@ -13,12 +13,12 @@
         group: root
         mode: "644"
 
-    - name: Install the latest version of influxdb
+    - name: Install the latest version of InfluxDB
       ansible.builtin.dnf:
         name: influxdb2
         state: present
 
-    - name: Start and enable influxdb service
+    - name: Start and enable InfluxDB service
       ansible.builtin.service:
         name: influxdb
         enabled: true
