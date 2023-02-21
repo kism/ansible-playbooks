@@ -32,96 +32,8 @@
       notify:
         - Restart systemd-logind
 
-    - name: Copy Factorio service
-      ansible.builtin.copy:
-        src: systemd/system/factorio.service
-        dest: /etc/systemd/system/factorio.service
-        owner: root
-        group: root
-        mode: '0644'
-
-    - name: Enable factorio service, don't start it yet
-      ansible.builtin.systemd:
-        name: factorio
-        enabled: true
-        state: stopped
-        masked: false
-
-    - name: Allow factorio through firewalld
-      ansible.posix.firewalld:
-        service: factorio
-        zone: public
-        permanent: true
-        state: enabled
-      notify:
-        - Restart firewalld
-
-    - name: Add the user 'factorio' without a shell
-      ansible.builtin.user:
-        name: factorio
-        shell: /bin/false
-        append: true
-
-    - name: Add friends linux accounts
-      ansible.builtin.user:
-        name: '{{ item }}'
-        shell: /bin/bash
-        append: true
-      loop: '{{ users }}'
-
-    - name: Set authorized keys taken from url using lookup
-      ansible.posix.authorized_key:
-        user: '{{ item }}'
-        state: present
-        exclusive: true
-        key: "{{ lookup('url', 'https://github.com/' + '{{ item }}' + '.keys', split_lines=False) }}"
-      loop: '{{ users }}'
-
-    - name: Add users to factorio group
-      ansible.builtin.user:
-        name: '{{ item }}'
-        groups: factorio
-        append: true
-      loop: '{{ users }}'
-
-    - name: Copy the factorio sudoers rule
-      ansible.builtin.copy:
-        src: configs/sudoers/factorio
-        dest: /etc/sudoers.d/factorio
-        owner: root
-        group: root
-        mode: '0660'
-
-    - name: Create factorio directories
-      ansible.builtin.file:
-        path: '{{ item }}'
-        state: directory
-        mode: '0770'
-      loop:
-        - /opt/factorio
-        - /opt/factorio/saves
-        - /opt/factorio/mods
-
-    # - name: Download and unarchive factorio headless
-    #   ansible.builtin.unarchive:
-    #     src: https://www.factorio.com/get-download/1.1.74/headless/linux64
-    #     dest: /opt/
-    #     remote_src: true
-
-    - name: Recursively change ownership of a directory
-      ansible.builtin.file:
-        path: /opt/factorio
-        state: directory
-        recurse: true
-        owner: factorio
-        group: factorio
 
   handlers:
-    - name: Restart firewalld
-      ansible.builtin.systemd:
-        name: firewalld
-        state: restarted
-
     - name: Restart systemd-logind
       ansible.builtin.systemd:
         name: systemd-logind
@@ -148,55 +60,48 @@
         name: telegraf
         state: restarted
 
-# _____________________________________________________________________________
-- name: Duckdns Setup
-  hosts: ent
-  become: true
-  collections:
-    - community.general
-  tasks:
-    # Duckdns
-    - name: Create a /opt/duckdns if it does not exist
-      ansible.builtin.file:
-        path: /opt/duckdns/
-        state: directory
-        mode: '0755'
+# # _____________________________________________________________________________
+# - name: Duckdns Setup
+#   hosts: ent
+#   become: true
+#   collections:
+#     - community.general
+#   tasks:
+#     # Duckdns
+#     - name: Create a /opt/duckdns if it does not exist
+#       ansible.builtin.file:
+#         path: /opt/duckdns/
+#         state: directory
+#         mode: '0755'
 
-    - name: Copy duck cron job
-      ansible.builtin.copy:
-        src: scripts_cron/duck.sh
-        dest: /opt/duckdns/duck.sh
-        owner: root
-        group: root
-        mode: '0774'
+#     - name: Copy duck cron job
+#       ansible.builtin.copy:
+#         src: scripts_cron/duck.sh
+#         dest: /opt/duckdns/duck.sh
+#         owner: root
+#         group: root
+#         mode: '0774'
 
-    - name: Set duckdns cron job
-      ansible.builtin.cron:
-        name: 'Update duckdns'
-        minute: '20'
-        job: '/opt/duckdns/duck.sh'
+#     - name: Set duckdns cron job
+#       ansible.builtin.cron:
+#         name: 'Update duckdns'
+#         minute: '20'
+#         job: '/opt/duckdns/duck.sh'
 
-    - name: Create ducktoken file
-      ansible.builtin.copy:
-        dest: '/opt/duckdns/ducktoken'
-        mode: '0600'
-        owner: root
-        group: root
-        content: '{{ secret_duckdns }}'
+#     - name: Create ducktoken file
+#       ansible.builtin.copy:
+#         dest: '/opt/duckdns/ducktoken'
+#         mode: '0600'
+#         owner: root
+#         group: root
+#         content: '{{ secret_duckdns }}'
 
-    - name: Setup telegraf conf
-      ansible.builtin.lineinfile:
-        path: /opt/duckdns/duck.sh
-        regexp: 'domain='
-        line: 'domain=autismfactory"'
-        state: present
-      notify:
-        - Restart telegraf
+#     - name: Setup telegraf conf
+#       ansible.builtin.lineinfile:
+#         path: /opt/duckdns/duck.sh
+#         regexp: 'domain='
+#         line: 'domain=autismfactory"'
+#         state: present
 
-# _____________________________________________________________________________
-- name: Reminders
-  hosts: autismfactory
-  tasks:
-    - name: Reminder
-      ansible.builtin.debug:
-        msg: Remember to copy over a save and config, find the paths defined in /etc/systemd/system/factorio.service
+
+
