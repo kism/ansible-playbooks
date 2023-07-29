@@ -1,14 +1,1 @@
-
-
-
-# ______________________
-
-
-
-# _____________________________________________________________________________
-- name: Setup zsh
-  hosts: ent
-  become: true
-  gather_facts: false
-  become_user: kism
-aaaa
+aaa
