@@ -7,5 +7,12 @@
     var_two: bbb
 
   roles:
-    - role1
-    - role2
+    - onboard-packages
+    - onboard-user
+    - onboard-directories
+    - onboard-sshd
+    - onboard-timezone
+    - onboard-telegraf
+    - onboard-firewall
+    - onboard-ca-trust
+    - setup-host-qbt
