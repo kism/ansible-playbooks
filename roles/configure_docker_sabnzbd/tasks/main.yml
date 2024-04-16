@@ -1,4 +1,7 @@
 ---
+- name: Include vars for host
+  ansible.builtin.include_vars: vars/{{ ansible_hostname }}.yml
+
 - name: Create folder structure
   ansible.builtin.file:
     path: "{{ configure_docker_sabnzbd_base_dir }}/{{ item }}"
@@ -10,10 +13,6 @@
     - configs
     - configs/sabnzbd
     - configs/sabnzbd/config
-    - configs/radarr
-    - configs/radarr/config
-    - configs/sonarr
-    - configs/sonarr/config
     - downloads
     - downloads/usenet
     - downloads/usenet/complete
@@ -29,14 +28,10 @@
 
 - name: Allow sabnzbd through firewalld
   ansible.posix.firewalld:
-    service: "{{ item }}"
+    service: sabnzbd
     zone: public
     permanent: true
     state: enabled
-  loop:
-    - sabnzbd
-    - radarr
-    - sonarr
   notify:
     - Restart firewalld
 
