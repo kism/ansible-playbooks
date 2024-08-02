@@ -17,4 +17,4 @@ proxmox_ct_conf_extra:
   - "mp2: /srv/Freya,mp=/srv/Freya"
   - "mp3: /srv/Vivi,mp=/srv/Vivi"
 proxmox_ct_features:
-  - nesting
+  - nesting=true
