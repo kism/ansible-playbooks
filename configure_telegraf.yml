@@ -11,5 +11,4 @@
     - configure_telegraf
 
     # End
-    - configure_telegraf
     - maintenance_print_reminders
