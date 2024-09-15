@@ -1,0 +1,23 @@
+---
+- name: Include workstation onboarding roles...
+  ansible.builtin.include_role:
+    name: "{{ item_role }}"
+  loop_control:
+    loop_var: item_role
+  loop:
+    - configure_package_manager
+    - uninstall_snap
+    - configure_packages_workstation
+    - configure_dev_environment
+    - configure_directories
+    - configure_sshd
+    - configure_locale
+    - configure_firewall
+    - configure_ca_trust
+    - configure_motd
+  when: skip_onboard is not defined or not skip_onboard
+
+- name: Are we skipping onboard roles?
+  ansible.builtin.debug:
+    msg: "Skipping onboard roles wahoo!"
+  when: skip_onboard is defined and skip_onboard

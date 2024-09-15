@@ -7,7 +7,7 @@
   loop:
     - configure_package_manager
     - uninstall_snap
-    - configure_server_packages
+    - configure_packages_server
     - configure_users
     - configure_directories
     - configure_sshd
@@ -15,9 +15,9 @@
     - configure_firewall
     - configure_ca_trust
     - configure_motd
-  when: skip_onboard_server is not defined or not skip_onboard_server
+  when: skip_onboard is not defined or not skip_onboard
 
-- name: Are we skipping onboard server roles?
+- name: Are we skipping onboard roles?
   ansible.builtin.debug:
     msg: "Skipping onboard server roles wahoo!"
-  when: skip_onboard_server is defined and skip_onboard_server
+  when: skip_onboard is defined and skip_onboard
