@@ -15,7 +15,7 @@
 
     # Purpose Specific
     - configure_docker
-    - configure_vs_code_remote
+    - configure_dev_environment
 
     # End
     - configure_telegraf

@@ -1,0 +1,19 @@
+---
+- name: Setup code vscode server
+  hosts: code
+  gather_facts: false
+  become: true
+  roles:
+    # Preflight
+    - meta_include_secrets
+    - maintenance_gather_facts
+
+    # Onboard Server
+    - meta_onboard_workstation
+
+    # Purpose Specific
+    - configure_dev_environment
+
+    # End
+    - configure_telegraf
+    - maintenance_print_reminders
