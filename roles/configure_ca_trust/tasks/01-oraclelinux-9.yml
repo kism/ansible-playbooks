@@ -1,5 +1,5 @@
 ---
-- name: Copy the kgadmins root ca certificate rule Oracle Linux
+- name: Copy the kg.lan root ca certificate rule {{ ansible_distribution | lower + ' ' + ansible_distribution_major_version }}
   ansible.builtin.copy:
     src: files/kglan_root.cer
     dest: /usr/share/pki/ca-trust-source/anchors/kglan_root.crt
