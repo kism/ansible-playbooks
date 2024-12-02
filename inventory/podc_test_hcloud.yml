@@ -4,4 +4,5 @@ api_token: "{{ lookup('bitwarden.secrets.lookup', 'e3664c58-5e80-44f4-9427-b2220
 groups:
   all: true
   ansible_main: true
-hostname: "podctest"
+  publiccloudvms: true
+hostname: "podc"
