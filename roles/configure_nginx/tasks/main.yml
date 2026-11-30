@@ -19,14 +19,6 @@
   ansible.builtin.include_tasks: 01-ubuntu.yml
   when: ansible_facts['distribution'] == 'Ubuntu'
 
-- name: Copy nginx.conf
-  ansible.builtin.copy:
-    src: nginx.conf
-    dest: /etc/nginx/nginx.conf
-    owner: root
-    group: root
-    mode: "0644"
-
 - name: Create directories for sites available and enabled
   ansible.builtin.file:
     path: "{{ item }}"
