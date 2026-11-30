@@ -1,9 +1,9 @@
 ---
-- name: Create pki directory if it does not exist
+# ponytail: one-off cleanup of the 2023 kg.lan root cert dir (outside the site root, never served), delete once run on rproxy
+- name: Remove old pki directory
   ansible.builtin.file:
     path: /usr/share/nginx/html/pki
-    state: directory
-    mode: "0755"
+    state: absent
 
 # The cert itself comes from configure_certbot, these are the nginx TLS settings every vhost includes
 - name: Generate dhparams

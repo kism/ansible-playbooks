@@ -22,13 +22,12 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: "0755"
+    mode: "0775" # Matches what Fix perms below sets
     owner: root
     group: root
   loop:
     - /usr/share/nginx/html/site/
     - /usr/share/nginx/html/site/private/
-  changed_when: false # God knows
 
 - name: Copy public index.html
   ansible.builtin.copy:

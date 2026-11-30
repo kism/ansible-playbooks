@@ -12,8 +12,7 @@
     state: directory
     owner: jellyfin
     group: jellyfin
-    recurse: true
-    mode: "0755"
+    mode: "0755" # No recurse, it chmodded jellyfin's data files to 0755 and fought 03's root-owned ffmpeg binaries every run
   loop:
     - "/var/lib/jellyfin"
     - "/usr/local/lib64/jellyfin"

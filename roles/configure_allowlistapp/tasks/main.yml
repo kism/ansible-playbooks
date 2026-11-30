@@ -5,8 +5,7 @@
     state: directory
     owner: nginx
     group: nginx
-    recurse: true
-    mode: u=rwX,g=rwX,o=
+    mode: "0770" # No recurse, the clone and uv sync run as nginx, and recursing over .venv's symlinks always reports changed
 
 - name: Create allowlistapp log file
   ansible.builtin.file:

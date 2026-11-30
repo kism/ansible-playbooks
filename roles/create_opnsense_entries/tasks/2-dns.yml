@@ -14,3 +14,35 @@
     description: "{{ now(fmt='%Y-%m-%d') }}: {{ ansible_host_description }}"
     match_fields: ["hostname", "domain"]
   notify: Reload unbound config
+
+# Unbound registers DHCP leases and reservations as <host>.<reg domain>, falling back to the system domain (the external one).
+# That shadowed the public <vhost>.<external> records with the backend IP instead of rproxy, so pin it to the DHCP domain.
+# unbound_general would reset every other setting to its defaults, so go raw.
+- name: Get unbound general settings
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.raw:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    url: "unbound/settings/get"
+  register: create_opnsense_entries_unbound_settings
+
+- name: Set the unbound DHCP registration domain
+  delegate_to: localhost
+  become: false
+  run_once: true
+  when: create_opnsense_entries_unbound_settings.response.unbound.general.regdhcpdomain != homelab_domain_dhcp
+  changed_when: true # The when above means it only runs on a real change, raw reports ok for posts in check mode
+  oxlorg.opnsense.raw:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    url: "unbound/settings/set"
+    action: post
+    data:
+      unbound:
+        general:
+          regdhcpdomain: "{{ homelab_domain_dhcp }}"
+  notify: Reload unbound config
