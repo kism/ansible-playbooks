@@ -17,6 +17,9 @@ configure_telegraf_sites:
     match: "{{ homelab_domain_external }} home"
   - host: "auth.{{ homelab_domain_external }}"
     match: Allowlist App
+  - host: "fj.{{ homelab_domain_external }}"
+    path: /api/healthz
+    match: pass
   - host: "grafana.{{ homelab_domain_external }}"
     match: Grafana
   - host: "homeassistant.{{ homelab_domain_external }}"

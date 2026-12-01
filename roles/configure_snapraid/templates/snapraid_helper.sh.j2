@@ -130,8 +130,6 @@ fi
 # run the snapraid DIFF command
 echo "[`date`] Running DIFF Command."
 $SNAPRAID_BIN diff >> $TMP_OUTPUT 2>&1
-# wait for the above cmd to finish
-wait
 
 echo "----------------------------------------" >> $TMP_OUTPUT
 echo "SnapRAID DIFF Job finished on `date`" >> $TMP_OUTPUT
@@ -208,8 +206,6 @@ if [ $DO_SYNC -eq 1 ]; then
   echo "SnapRAID SYNC Job started on `date`" >> $TMP_OUTPUT
   echo "----------------------------------------" >> $TMP_OUTPUT
   $SNAPRAID_BIN sync 2>&1 | sed -e 's/\r/\n/g' >> $TMP_OUTPUT
-  #wait for the job to finish
-  wait
   echo "----------------------------------------" >> $TMP_OUTPUT
   echo "SnapRAID SYNC Job finished on `date`" >> $TMP_OUTPUT
   JOBS_DONE="$JOBS_DONE + SYNC"
@@ -240,8 +236,6 @@ if [ $SCRUB_PERCENT -gt 0 ]; then
       echo "SnapRAID SCRUB Job started on `date`" >> $TMP_OUTPUT
       echo "----------------------------------------" >> $TMP_OUTPUT
       $SNAPRAID_BIN scrub  -p $SCRUB_PERCENT -o $SCRUB_AGE 2>&1 | sed -e 's/\r/\n/g' >> $TMP_OUTPUT
-      #wait for the job to finish
-      wait
       echo "----------------------------------------" >> $TMP_OUTPUT
       echo "SnapRAID SCRUB Job finished on `date`" >> $TMP_OUTPUT
       JOBS_DONE="$JOBS_DONE + SCRUB"
@@ -256,7 +250,6 @@ fi
 # Moving onto logging SMART info if enabled
 if [ $SMART_LOG -eq 1 ]; then
   $SNAPRAID_BIN smart >> $TMP_OUTPUT 2>&1
-  wait
 fi
 
 # all jobs done, let's send output to user if configured

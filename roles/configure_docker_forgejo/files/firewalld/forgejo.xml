@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Forgejo</short>
+  <description>Forgejo web UI (behind rproxy) and git over SSH (LAN only).</description>
+  <port protocol="tcp" port="3000"/>
+  <port protocol="tcp" port="2222"/>
+</service>

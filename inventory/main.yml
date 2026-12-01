@@ -55,6 +55,9 @@ ansible_main:
     musicass:
       ansible_host: musicass.kg.lan
       ansible_host_description: AirPlay Raspberry Pi 2 B
+    fj:
+      ansible_host: fj.kg.lan
+      ansible_host_description: Forgejo
 
 # Server Type
 proxmoxvms:
@@ -71,6 +74,7 @@ proxmoxvms:
     myr:
     hs:
     pvpn:
+    fj:
 proxmoxhosts:
   hosts:
     pvewill:

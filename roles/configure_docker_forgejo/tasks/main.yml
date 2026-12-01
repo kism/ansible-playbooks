@@ -1,0 +1,55 @@
+---
+- name: Create forgejo directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /opt/forgejo
+    - /opt/forgejo/data
+
+- name: Template forgejo docker compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/forgejo/docker-compose.yml
+    mode: "0644"
+  notify: Restart forgejo
+
+- name: Pull images for docker-compose forgejo
+  community.docker.docker_compose_v2_pull:
+    project_src: /opt/forgejo
+    policy: missing # always shows every image as pulled in check mode, maintenance_update_packages does updates
+
+- name: Copy systemd service file for forgejo
+  ansible.builtin.copy:
+    src: forgejo.service
+    dest: /etc/systemd/system/forgejo.service
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Flush handlers so systemd sees forgejo
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start forgejo service
+  ansible.builtin.systemd_service:
+    name: forgejo
+    enabled: true
+    state: started
+
+- name: Copy firewalld service files for forgejo
+  ansible.builtin.copy:
+    src: firewalld/
+    dest: /etc/firewalld/services/
+    mode: "0644"
+  notify: Reload firewalld
+
+- name: Flush handlers so firewalld knows the forgejo service
+  ansible.builtin.meta: flush_handlers
+
+- name: Allow forgejo through firewall
+  ansible.posix.firewalld:
+    service: forgejo
+    zone: public
+    permanent: true
+    state: enabled
+  notify: Reload firewalld
