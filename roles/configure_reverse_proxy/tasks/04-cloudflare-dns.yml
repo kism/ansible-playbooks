@@ -1,10 +1,27 @@
 ---
 # Every vhost gets a DNS-only CNAME to the apex, configure_cf_dyndns keeps the apex A/AAAA on the current public IPs.
 # ponytail: create only, a removed vhost leaves its CNAME behind, delete those in Cloudflare by hand
+# One read of the zone, then cloudflare_dns only for missing or wrong records, it's ~2s of API calls per record even when unchanged
+- name: Get the zone's CNAME records
+  delegate_to: localhost
+  become: false
+  check_mode: false # Read only, the next task needs it in --check too
+  no_log: true # The request carries the API token
+  ansible.builtin.uri:
+    url: "https://api.cloudflare.com/client/v4/zones/{{ secret_cloudflare_api_dns_zone }}/dns_records?type=CNAME&per_page=5000"
+    headers:
+      Authorization: "Bearer {{ secret_cloudflare_api_dns }}"
+  register: configure_reverse_proxy_cf_cnames
+
 - name: Ensure each vhost has a CNAME to the apex
   delegate_to: localhost
   become: false
-  loop: "{{ configure_reverse_proxy_subdomains }}"
+  vars:
+    configure_reverse_proxy_cf_correct: >-
+      {{ configure_reverse_proxy_cf_cnames.json.result
+         | selectattr('content', 'equalto', homelab_domain_external) | rejectattr('proxied')
+         | map(attribute='name') | list }}
+  loop: "{{ configure_reverse_proxy_subdomains | reject('in', configure_reverse_proxy_cf_correct | map('regex_replace', '\\.' ~ homelab_domain_external ~ '$', '')) | list }}"
   community.general.cloudflare_dns:
     api_token: "{{ secret_cloudflare_api_dns }}"
     zone: "{{ homelab_domain_external }}"
