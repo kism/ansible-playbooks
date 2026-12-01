@@ -95,6 +95,13 @@ nonansible:
       target_host_ip_address: 10.42.0.24
       target_host_mac_address: 6e:16:40:41:57:d4
 
+    # Workstations
+    xubws:
+      ansible_host: xubws.kg.lan
+      ansible_host_description: Xubuntu Workstation
+      target_host_ip_address: 10.42.0.47
+      target_host_mac_address: BC:24:11:E4:BA:7D
+
     # Laptop WiFi
     sallys-air:
       ansible_host: sallys-air.kg.lan
@@ -117,7 +124,12 @@ nonansible:
       ansible_host: kierans-iphone.kg.lan
       ansible_host_description: Kieran's iPhone
       target_host_ip_address: 10.42.0.61
-      target_host_mac_address: ea:3d:da:3d:0d:76
+      target_host_mac_address: "{{ secret_kierans_iphone_mac }}" # host_vars/kierans-iphone.yml, kept out of the public repo
+    sallys-iphone:
+      ansible_host: sallys-iphone.kg.lan
+      ansible_host_description: Sally's iPhone
+      target_host_ip_address: 10.42.0.62
+      target_host_mac_address: "{{ secret_sallys_iphone_mac }}" # host_vars/sallys-iphone.yml, kept out of the public repo
 
     kpbp:
       ansible_host: kpbp.kg.lan
@@ -156,6 +168,11 @@ nonansible:
       ansible_host_description: PlayStation 2
       target_host_ip_address: 10.42.0.86
       target_host_mac_address: 00:15:c1:6e:8e:44
+    appletv-wifi:
+      ansible_host: appletv-wifi.kg.lan
+      ansible_host_description: Apple TV WiFi
+      target_host_ip_address: 10.42.0.87
+      target_host_mac_address: 64:C0:45:1C:B8:10
 
     # Device Ethernet
     kmbp:

@@ -23,7 +23,7 @@ Run without server onboarding block
 
 ## Scripts
 
-`scripts/` holds the helpers. `audit_<thing>.py` scripts check the repo (most run in CI, see `.github/workflows/`), `plan` is a drift check (`--check --diff` on the builds), `loadcreds` prompts for and exports `BWS_ACCESS_TOKEN`:
+`scripts/` holds the helpers. `audit_<thing>.py` scripts check the repo (most run in CI, see `.github/workflows/`), `plan` is a drift check (`--check --diff` on the builds), `bws_push.py` adds or updates a secret and prints the inventory line (prompts for a write token), `loadcreds` prompts for and exports `BWS_ACCESS_TOKEN`:
 
 ```bash
 $(./scripts/loadcreds)

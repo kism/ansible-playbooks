@@ -1,0 +1,2 @@
+---
+secret_sallys_iphone_mac: "{{ lookup('bitwarden.secrets.lookup', '23b20325-9bcb-4bff-a1b5-b5130067b228') }}"

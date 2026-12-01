@@ -1,0 +1,2 @@
+---
+secret_kierans_iphone_mac: "{{ lookup('bitwarden.secrets.lookup', 'e7c26e66-b27e-427f-9ebf-b51300681f8a') }}"
