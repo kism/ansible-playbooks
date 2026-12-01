@@ -1,9 +1,6 @@
 ---
-- name: Update DNF Cache {{ ansible_facts["distribution"] | lower + "-" + ansible_facts["distribution_major_version"] }}
-  ansible.builtin.dnf:
-    update_cache: true
-    state: installed
-
+# No update_cache: it forced a full metadata refresh every run (~150s on rproxy). dnf refreshes expired or missing
+# metadata on its own, including for repos enabled below. Updates are maintenance_update's job.
 - name: Enable epel {{ ansible_facts["distribution"] | lower + "-" + ansible_facts["distribution_major_version"] }}
   ansible.builtin.dnf:
     name: epel-release
@@ -19,7 +16,3 @@
       loop:
         - "ol{{ ansible_facts['distribution_major_version'] }}_appstream"
         - "ol{{ ansible_facts['distribution_major_version'] }}_developer_EPEL"
-
-- name: Update DNF Cache again {{ ansible_facts["distribution"] | lower + "-" + ansible_facts["distribution_major_version"] }}
-  ansible.builtin.dnf:
-    update_cache: true
