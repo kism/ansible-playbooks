@@ -7,3 +7,6 @@
 
 - name: Include Cloudflare DNS tasks
   ansible.builtin.include_tasks: 04-cloudflare-dns.yml
+
+- name: Include OPNsense DNS tasks
+  ansible.builtin.include_tasks: 05-opnsense-dns.yml

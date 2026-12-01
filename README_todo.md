@@ -1,6 +1,7 @@
 # Todo
 
 - Figure out ssd biggest users
+- `roles/create_opnsense_entries/tasks/2-dns.yml:14` (and `1-dhcp.yml:15`): the `now()` date in the description changes daily, and the oxlorg modules compare descriptions, so the kg.lan override and the reservation get rewritten on every run after creation day (rproxy's says 2026-11-30). This isn't hidden by `changed_when`, but `audit_check_mode.py` can't see it. Keep the date from creation: read the existing entry and reuse its description, or drop the date like `configure_reverse_proxy`'s `05-opnsense-dns.yml`.
 
 ## Bugs found in the 2026-11-24 role audit
 

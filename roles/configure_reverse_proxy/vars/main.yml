@@ -1,0 +1,7 @@
+---
+# Subdomains of homelab_domain_external served by this host's vhosts (the apex itself isn't included), for the DNS tasks
+configure_reverse_proxy_subdomains: >-
+  {{ query('ansible.builtin.file', *query('ansible.builtin.fileglob', role_path ~ '/files/hosts/' ~ ansible_facts['hostname'] ~ '/sites-available/*.conf'))
+     | map('regex_findall', 'server_name\s+([^;]+);') | flatten | map('split') | flatten | unique
+     | select('match', '.+\.' ~ homelab_domain_external ~ '$')
+     | map('regex_replace', '\.' ~ homelab_domain_external ~ '$', '') | sort }}

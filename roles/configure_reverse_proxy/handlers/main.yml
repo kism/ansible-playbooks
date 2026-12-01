@@ -16,3 +16,13 @@
     name: nginx
     state: reloaded
   listen: Reload reverse proxy nginx
+
+- name: Reload unbound config for vhosts
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.reload:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    target: "unbound"
