@@ -2,7 +2,7 @@
 opnsense_firewall: "opnsense.{{ homelab_domain_external }}"
 homelab_domain_external: kierangee.au
 homelab_domain_internal: kg.lan
-homelab_domain_dhcp: ira.mil.ie # Kea domain_name, unbound registers DHCP leases and reservations under it
+homelab_domain_dhcp: ira.mil.ie # Kea domain_name, unbound registers DHCP leases under it (not static reservations)
 target_host_subnet: 10.42.0.0/24
 homelab_router_ip: 10.42.0.1
 victoriametrics_url: http://vic.{{ homelab_domain_internal }}:8427

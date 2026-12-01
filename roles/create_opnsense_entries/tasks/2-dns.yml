@@ -15,8 +15,9 @@
     match_fields: ["hostname", "domain"]
   notify: Reload unbound config
 
-# Unbound registers DHCP leases and reservations as <host>.<reg domain>, falling back to the system domain (the external one).
-# That shadowed the public <vhost>.<external> records with the backend IP instead of rproxy, so pin it to the DHCP domain.
+# Leases register as <host>.<reg domain>, but static reservations always use the system domain (the external one),
+# which shadowed the public <vhost>.<external> records with the backend IP instead of rproxy.
+# So leases go to the DHCP domain and reservations aren't registered, inventory hosts get kg.lan from the task above.
 # unbound_general would reset every other setting to its defaults, so go raw.
 - name: Get unbound general settings
   delegate_to: localhost
@@ -29,11 +30,15 @@
     url: "unbound/settings/get"
   register: create_opnsense_entries_unbound_settings
 
-- name: Set the unbound DHCP registration domain
+- name: Set the unbound DHCP registration domain, don't register static reservations
   delegate_to: localhost
   become: false
   run_once: true
-  when: create_opnsense_entries_unbound_settings.response.unbound.general.regdhcpdomain != homelab_domain_dhcp
+  vars:
+    create_opnsense_entries_unbound_general: "{{ create_opnsense_entries_unbound_settings.response.unbound.general }}"
+  when: >-
+    create_opnsense_entries_unbound_general.regdhcpdomain != homelab_domain_dhcp
+    or create_opnsense_entries_unbound_general.regdhcpstatic | string != '0'
   changed_when: true # The when above means it only runs on a real change, raw reports ok for posts in check mode
   oxlorg.opnsense.raw:
     firewall: "{{ opnsense_firewall }}"
@@ -45,4 +50,5 @@
       unbound:
         general:
           regdhcpdomain: "{{ homelab_domain_dhcp }}"
+          regdhcpstatic: "0"
   notify: Reload unbound config
