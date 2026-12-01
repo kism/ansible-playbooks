@@ -10,6 +10,7 @@ configure_telegraf_configs:
   20-docker.conf: "{{ 'docker.service' in configure_telegraf_existing_services }}"
   20-nvidia.conf: "{{ 'nvidia-persistenced.service' in configure_telegraf_existing_services }}"
   20-amdgpu.conf: "{{ configure_telegraf_rocm_smi_installed.rc == 0 }}"
+  20-sites.conf: "{{ configure_telegraf_sites is defined }}"
 configure_telegraf_wanted_configs: "{{ configure_telegraf_configs | dict2items | selectattr('value') | map(attribute='key') }}"
 
 # Exact unit names, intersected with what's on the host so no globs (pve-container@* lives in 20-proxmox.conf)

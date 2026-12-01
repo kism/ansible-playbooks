@@ -28,6 +28,7 @@ CI (`.github/workflows/`) also runs these audit scripts, run the relevant one wh
 ```bash
 uv run scripts/compose_audit.py          # every compose stack is in some host's docker_compose_paths
 uv run scripts/nginx_logging_audit.py    # every nginx vhost logs to vhosts/<name>.access/.error (fail2ban reads them)
+uv run scripts/site_monitoring_audit.py  # every rproxy server_name is in some host's configure_telegraf_sites
 uv run scripts/injected_facts_audit.py   # facts only via ansible_facts['x'] (inject_facts_as_vars = False)
 uv run scripts/check_mode_audit.py       # no task always reports changed (would be permanent drift in scripts/plan)
 ```

@@ -31,6 +31,10 @@ jobs:
         if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
         run: uv run scripts/nginx_logging_audit.py
 
+      - name: Check every rproxy site is monitored
+        if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
+        run: uv run scripts/site_monitoring_audit.py
+
       - name: Check facts are only used via ansible_facts
         if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
         run: uv run scripts/injected_facts_audit.py
