@@ -14,7 +14,7 @@
     groups: "{{ item.value.groups }}"
     append: true
   when: item.value.groups is defined and item.value.groups is not none and item.value.groups | length > 0
-  with_dict: "{{ homelab_users }}"
+  with_dict: "{{ configure_users_users }}"
   loop_control:
     label: "{{ item.key }}"
 

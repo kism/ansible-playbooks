@@ -1,4 +1,13 @@
 ---
+# homelab_users entries for this host, see the hosts: comment in group_vars/ansible_main.yml
+configure_users_users: >-
+  {{ homelab_users | dict2items | rejectattr('value.hosts', 'defined')
+     | union(homelab_users | dict2items | selectattr('value.hosts', 'defined') | selectattr('value.hosts', 'contains', inventory_hostname))
+     | items2dict }}
+configure_users_absent: >-
+  {{ homelab_users | dict2items | selectattr('value.hosts', 'defined') | rejectattr('value.hosts', 'contains', inventory_hostname)
+     | map(attribute='key') | list }}
+
 configure_users_dotfiles:
   - url: https://raw.githubusercontent.com/kism/dotfiles/main/.bash_profile
     home_dest: .bash_profile

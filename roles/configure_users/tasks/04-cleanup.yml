@@ -8,3 +8,11 @@
   ansible.builtin.file:
     path: /home/ubuntu
     state: absent
+
+# remove: false keeps any files, a host that later gets the user back gets the same uid
+- name: Remove users this host doesn't run
+  ansible.builtin.user:
+    name: "{{ item }}"
+    state: absent
+    remove: false
+  loop: "{{ configure_users_absent }}"

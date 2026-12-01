@@ -12,6 +12,7 @@ ssh_keys_url: https://github.com/{{ github_username }}.keys
 user_data_url: https://autist.network/userdata-kism
 homelab_my_username: kism
 homelab_admin_group: kgadmins
+# A user with hosts: is only created on those hosts and removed everywhere else, without hosts: it goes everywhere
 homelab_users:
   kism:
     uid: 1089
@@ -48,14 +49,17 @@ homelab_users:
     groups:
       - content_public
   minecraft:
+    hosts: [] # None yet, add the host that runs it
     uid: 1083
     shell: /usr/sbin/nologin
     groups:
   factorio:
+    hosts: [] # None yet, add the host that runs it
     uid: 1082
     shell: /usr/sbin/nologin
     groups:
   ollama:
+    hosts: [] # None yet, add the host that runs it
     uid: 1081
     shell: /usr/sbin/nologin
     groups:

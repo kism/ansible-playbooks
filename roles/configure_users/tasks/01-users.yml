@@ -39,7 +39,7 @@
     shell: "{{ item.value.shell }}"
     create_home: false
     append: false
-  with_dict: "{{ homelab_users }}"
+  with_dict: "{{ configure_users_users }}"
   loop_control:
     label: "{{ item.key }}"
 
