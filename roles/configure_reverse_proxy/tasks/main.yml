@@ -5,6 +5,13 @@
 - name: Include nginx TLS tasks
   ansible.builtin.include_tasks: 03-nginx-tls.yml
 
+- name: Resolve the Cloudflare and OPNsense API secrets once
+  no_log: true
+  ansible.builtin.set_fact: # noqa: var-naming[no-role-prefix] same name on purpose, the fact overrides the inventory lookup (~0.8s per Bitwarden call, loops redo it per item)
+    secret_cloudflare_api_dns: "{{ secret_cloudflare_api_dns }}"
+    secret_opnsense_api_key: "{{ secret_opnsense_api_key }}"
+    secret_opnsense_api_secret: "{{ secret_opnsense_api_secret }}"
+
 - name: Include Cloudflare DNS tasks
   ansible.builtin.include_tasks: 04-cloudflare-dns.yml
 

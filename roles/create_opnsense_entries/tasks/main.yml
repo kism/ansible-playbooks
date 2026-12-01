@@ -1,4 +1,10 @@
 ---
+- name: Resolve the OPNsense API secrets once for the host entries
+  no_log: true
+  ansible.builtin.set_fact: # noqa: var-naming[no-role-prefix] same name on purpose, the fact overrides the inventory lookup (~0.8s per Bitwarden call, loops redo it per item)
+    secret_opnsense_api_key: "{{ secret_opnsense_api_key }}"
+    secret_opnsense_api_secret: "{{ secret_opnsense_api_secret }}"
+
 # Hostname feeds the DNS override and DHCP reservation, underscores are invalid there
 - name: Ensure inventory hostname is a valid DNS label
   ansible.builtin.assert:

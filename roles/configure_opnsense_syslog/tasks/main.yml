@@ -1,4 +1,10 @@
 ---
+- name: Resolve the OPNsense API secrets once for syslog forwarding
+  no_log: true
+  ansible.builtin.set_fact: # noqa: var-naming[no-role-prefix] same name on purpose, the fact overrides the inventory lookup (~0.8s per Bitwarden call, loops redo it per item)
+    secret_opnsense_api_key: "{{ secret_opnsense_api_key }}"
+    secret_opnsense_api_secret: "{{ secret_opnsense_api_secret }}"
+
 # All OPNsense syslog goes to vector on this host, which splits firewall logs (filterlog) from the rest,
 # see roles/configure_docker_victoriametrics/files/vector.yaml
 - name: Forward OPNsense syslog to vector
