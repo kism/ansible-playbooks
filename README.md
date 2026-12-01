@@ -23,15 +23,11 @@ Run without server onboarding block
 
 ## Scripts
 
-| Script                 | What it do                                                                                         |
-| ---------------------- | -------------------------------------------------------------------------------------------------- |
-| `scripts/loadcreds`    | Prompt for and export `BWS_ACCESS_TOKEN`, use with `$(./scripts/loadcreds)`                        |
-| `scripts/bws_audit.py` | List Bitwarden secrets not used in this repo, or whose name doesn't match the var that looks it up |
-| `scripts/compose_audit.py` | List docker compose stacks that `maintenance_update.yml` won't pull or restart |
-| `scripts/unused_roles_audit.py` | List roles no playbook uses, and roles only used in commented out lines |
-| `scripts/nginx_logging_audit.py` | Check every nginx vhost logs to its own `vhosts/<name>.access` and `.error` file (fail2ban reads these) |
-| `scripts/check_mode_audit.py` | List tasks that always report changed, they'd show as permanent drift in `scripts/plan` |
-| `scripts/plan` | `terraform plan` for the build playbooks: `--check --diff`, only changed/failed tasks shown, exits non-zero on drift |
+`scripts/` holds the helpers. `audit_<thing>.py` scripts check the repo (most run in CI, see `.github/workflows/`), `plan` is a drift check (`--check --diff` on the builds), `loadcreds` prompts for and exports `BWS_ACCESS_TOKEN`:
+
+```bash
+$(./scripts/loadcreds)
+```
 
 ## Good style things to do
 

@@ -7,7 +7,7 @@ inject_facts_as_vars = False, so these are undefined at runtime. ansible-lint ha
 Only Jinja is checked: {{ }} / {% %} in YAML strings and templates, plus bare-Jinja keys
 like when: and that:. Plain YAML keys named ansible_* (debug labels) are fine.
 
-Usage: ./scripts/injected_facts_audit.py
+Usage: ./scripts/audit_injected_facts.py
 """
 
 import re

@@ -25,20 +25,20 @@ jobs:
 
       - name: Check docker compose stacks get updated
         if: ${{ !cancelled() }} # Run even if ansible-taste failed, they're independent checks
-        run: uv run scripts/compose_audit.py
+        run: uv run scripts/audit_compose.py
 
       - name: Check every nginx vhost logs to its own files
         if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
-        run: uv run scripts/nginx_logging_audit.py
+        run: uv run scripts/audit_nginx_logging.py
 
       - name: Check every rproxy site is monitored
         if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
-        run: uv run scripts/site_monitoring_audit.py
+        run: uv run scripts/audit_site_monitoring.py
 
       - name: Check facts are only used via ansible_facts
         if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
-        run: uv run scripts/injected_facts_audit.py
+        run: uv run scripts/audit_injected_facts.py
 
       - name: Check no task always reports changed (scripts/plan drift)
         if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
-        run: uv run scripts/check_mode_audit.py
+        run: uv run scripts/audit_check_mode.py

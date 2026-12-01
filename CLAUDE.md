@@ -26,11 +26,11 @@ There are no tests; ansible-lint (`strict: true`, see `.ansible-lint`) and ansib
 CI (`.github/workflows/`) also runs these audit scripts, run the relevant one when touching that area:
 
 ```bash
-uv run scripts/compose_audit.py          # every compose stack is in some host's docker_compose_paths
-uv run scripts/nginx_logging_audit.py    # every nginx vhost logs to vhosts/<name>.access/.error (fail2ban reads them)
-uv run scripts/site_monitoring_audit.py  # every rproxy server_name is in some host's configure_telegraf_sites
-uv run scripts/injected_facts_audit.py   # facts only via ansible_facts['x'] (inject_facts_as_vars = False)
-uv run scripts/check_mode_audit.py       # no task always reports changed (would be permanent drift in scripts/plan)
+uv run scripts/audit_compose.py          # every compose stack is in some host's docker_compose_paths
+uv run scripts/audit_nginx_logging.py    # every nginx vhost logs to vhosts/<name>.access/.error (fail2ban reads them)
+uv run scripts/audit_site_monitoring.py  # every rproxy server_name is in some host's configure_telegraf_sites
+uv run scripts/audit_injected_facts.py   # facts only via ansible_facts['x'] (inject_facts_as_vars = False)
+uv run scripts/audit_check_mode.py       # no task always reports changed (would be permanent drift in scripts/plan)
 ```
 
 Ad-hoc commands against hosts: any `{{ }}` in an `-a` argument gets templated by Ansible; wrap it in `{% raw %}…{% endraw %}`.

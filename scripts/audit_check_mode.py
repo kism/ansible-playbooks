@@ -9,7 +9,7 @@
 
 maintenance_* roles aren't in the build playbooks, so they're skipped.
 
-Usage: ./scripts/check_mode_audit.py
+Usage: ./scripts/audit_check_mode.py
 """
 
 import sys

@@ -7,7 +7,7 @@ COMMENTED  only reachable through commented out lines (build playbook toggles, i
 A role counts as used if its name appears in a playbook, or in the tasks/handlers/meta
 of a role that's used (include_role, meta_onboard's loop list, meta dependencies).
 
-Usage: ./scripts/unused_roles_audit.py
+Usage: ./scripts/audit_unused_roles.py
 """
 
 import re

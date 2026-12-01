@@ -4,7 +4,7 @@
 UNUSED    secret id not referenced anywhere in the repo
 MISMATCH  secret name doesn't match the var that looks it up
 
-Usage: $(./scripts/loadcreds) && ./scripts/bws_audit.py [project_id]
+Usage: $(./scripts/loadcreds) && ./scripts/audit_bws.py [project_id]
 """
 
 import json

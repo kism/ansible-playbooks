@@ -6,7 +6,7 @@ NO_UNIT     role has a docker-compose file but no systemd unit running `docker c
 NOT_PULLED  stack dir isn't in the host's docker_compose_paths, so images are never pulled
 STALE       docker_compose_paths entry that no role on the host deploys
 
-Usage: ./scripts/compose_audit.py
+Usage: ./scripts/audit_compose.py
 """
 
 import re

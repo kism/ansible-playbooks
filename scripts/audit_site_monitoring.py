@@ -4,7 +4,7 @@
 server_names come from configure_reverse_proxy's sites-available, the monitored hosts from host_vars
 (only {{ homelab_domain_external }} gets templated, it's all they use).
 
-Usage: ./scripts/site_monitoring_audit.py
+Usage: ./scripts/audit_site_monitoring.py
 """
 
 import re

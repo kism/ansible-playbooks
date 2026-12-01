@@ -6,7 +6,7 @@ Each server block that serves something (has a location, or listens on 443) need
   error_log  /var/log/nginx/vhosts/<name>.error
 and no two server_names may share a log file. Port 80 blocks that only redirect are skipped.
 
-Usage: ./scripts/nginx_logging_audit.py
+Usage: ./scripts/audit_nginx_logging.py
 """
 
 import re
