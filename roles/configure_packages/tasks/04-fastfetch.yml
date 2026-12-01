@@ -5,11 +5,13 @@
       ansible.builtin.package:
         name: fastfetch
         state: present
+      when: "'fastfetch' not in homelab_installed_packages" # Skip the no-op call
 
     - name: Remove neofetch if needed
       ansible.builtin.package:
         name: neofetch
         state: absent
+      when: "'neofetch' in homelab_installed_packages" # Skip the no-op call
 
   rescue:
     - name: Install neofetch

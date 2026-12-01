@@ -1,6 +1,7 @@
 ---
 configure_packages_to_install:
   - xz
-  - gpg
+  - gnupg2 # real name, gpg is only a provide and would never match package facts
+  - vim-enhanced # vim is only a provide on dnf
 
 configure_packages_to_remove: []

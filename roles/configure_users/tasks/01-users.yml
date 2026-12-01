@@ -31,6 +31,7 @@
   ansible.builtin.package:
     name: zsh
     state: present
+  when: "'zsh' not in homelab_installed_packages" # Skip the no-op call
 
 - name: Add user accounts
   ansible.builtin.user:

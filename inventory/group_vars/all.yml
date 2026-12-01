@@ -5,6 +5,9 @@ homelab_domain_internal: kg.lan
 homelab_domain_dhcp: ira.mil.ie # Kea domain_name, unbound registers DHCP leases under it (not static reservations)
 target_host_subnet: 10.42.0.0/24
 homelab_router_ip: 10.42.0.1
+# Installed package names, for guards that skip a package task when it would be a no-op (~4s per dnf/apt call).
+# Empty when package facts weren't gathered, so the task then just runs.
+homelab_installed_packages: "{{ ansible_facts['packages'] | default({}) | list }}"
 victoriametrics_url: http://vic.{{ homelab_domain_internal }}:8427
 
 # Bitwarden secrets

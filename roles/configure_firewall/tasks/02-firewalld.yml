@@ -4,6 +4,7 @@
     name:
       - firewalld
     state: present
+  when: "'firewalld' not in homelab_installed_packages" # Skip the no-op call
 
 - name: Set public as default policy
   ansible.builtin.lineinfile:

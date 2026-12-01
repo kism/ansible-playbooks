@@ -3,6 +3,7 @@ configure_packages_to_install:
   - cmatrix
   - xz
   - neovim
+  - vim
   - inetutils
   - perl-rename
   - fakeroot

@@ -3,7 +3,9 @@
   ansible.builtin.package:
     name: systemd-journal-remote
     state: present
-  when: ansible_facts['pkg_mgr'] != 'pacman' # arch ships journal-upload in the systemd package
+  when:
+    - ansible_facts['pkg_mgr'] != 'pacman' # arch ships journal-upload in the systemd package
+    - "'systemd-journal-remote' not in homelab_installed_packages" # Skip the no-op call
 
 # Only the uploader is wanted, make sure the receiver is off however the package ships it
 - name: Disable systemd-journal-remote receiver

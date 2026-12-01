@@ -2,10 +2,12 @@
 - name: Install locale
   ansible.builtin.dnf:
     name:
-      - langpacks-en.noarch
-      - langpacks-core-en.noarch
+      - langpacks-en
+      - langpacks-core-en
     state: installed
-  when: ansible_facts["pkg_mgr"] == 'dnf'
+  when:
+    - ansible_facts["pkg_mgr"] == 'dnf'
+    - "['langpacks-en', 'langpacks-core-en'] | difference(homelab_installed_packages) | length > 0" # Skip the no-op call
 
 - name: Ensure a locale exists
   community.general.locale_gen:

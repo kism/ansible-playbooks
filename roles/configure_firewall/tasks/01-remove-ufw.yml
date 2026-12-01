@@ -3,3 +3,4 @@
   ansible.builtin.package:
     name: ufw
     state: absent
+  when: "'ufw' in homelab_installed_packages" # Skip the no-op call

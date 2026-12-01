@@ -16,6 +16,7 @@
   ansible.builtin.package:
     name: yum-utils
     state: present
+  when: "'yum-utils' not in homelab_installed_packages" # Skip the no-op call
 
 - name: Configure nginx stable yum repository
   ansible.builtin.yum_repository:
@@ -65,6 +66,7 @@
   ansible.builtin.dnf:
     name: nginx
     state: present
+  when: "'nginx' not in homelab_installed_packages" # Skip the no-op call
 
 - name: Allow http and https
   ansible.posix.firewalld:

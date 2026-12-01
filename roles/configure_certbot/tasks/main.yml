@@ -12,6 +12,7 @@
       - certbot
       - python3-certbot-dns-cloudflare
     state: present
+  when: "['certbot', 'python3-certbot-dns-cloudflare'] | difference(homelab_installed_packages) | length > 0" # Skip the no-op call
 
 - name: Set cloudflare credentials
   ansible.builtin.copy:

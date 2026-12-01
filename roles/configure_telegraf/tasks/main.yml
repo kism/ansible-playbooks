@@ -6,7 +6,9 @@
   ansible.builtin.package:
     name: telegraf
     state: present
-  when: ansible_facts['pkg_mgr'] != 'pacman' # installed from the AUR in 01-pacman.yml
+  when:
+    - ansible_facts['pkg_mgr'] != 'pacman' # installed from the AUR in 01-pacman.yml
+    - "'telegraf' not in homelab_installed_packages" # Skip the no-op call
 
 # Detection, feeds configure_telegraf_configs in vars/main.yml
 - name: Populate service facts

@@ -2,6 +2,7 @@
 configure_packages_to_install:
   - cmatrix
   - xz-utils
+  - vim
   - apt-transport-https # Specific to ubuntu
 
 configure_packages_to_remove: []

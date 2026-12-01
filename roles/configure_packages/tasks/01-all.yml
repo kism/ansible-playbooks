@@ -16,7 +16,9 @@
   ansible.builtin.package:
     name: "{{ configure_packages_to_install }}"
     state: present
-  when: ansible_facts["pkg_mgr"] != 'apt'
+  when:
+    - ansible_facts["pkg_mgr"] != 'apt'
+    - configure_packages_to_install | difference(homelab_installed_packages) | length > 0 # Skip the no-op call
   register: configure_packages_installed_non_apt
 
 - name: Install all-common packages (APT)
@@ -24,13 +26,16 @@
     name: "{{ configure_packages_to_install }}"
     install_recommends: false
     state: present
-  when: ansible_facts["pkg_mgr"] == 'apt'
+  when:
+    - ansible_facts["pkg_mgr"] == 'apt'
+    - configure_packages_to_install | difference(homelab_installed_packages) | length > 0 # Skip the no-op call
   register: configure_packages_installed_apt
 
 - name: Remove not-wanted all-common packages
   ansible.builtin.package:
     name: "{{ configure_packages_to_remove }}"
     state: absent
+  when: configure_packages_to_remove | intersect(homelab_installed_packages) | length > 0 # Skip the no-op call
 
 # Re-include vars
 - name: Include vars for all-(package manager)
@@ -40,7 +45,9 @@
   ansible.builtin.package:
     name: "{{ configure_packages_to_install }}"
     state: present
-  when: ansible_facts["pkg_mgr"] != 'apt'
+  when:
+    - ansible_facts["pkg_mgr"] != 'apt'
+    - configure_packages_to_install | difference(homelab_installed_packages) | length > 0 # Skip the no-op call
   register: configure_packages_installed_non_apt
 
 - name: Install all-(package manager) packages (APT)
@@ -48,10 +55,13 @@
     name: "{{ configure_packages_to_install }}"
     install_recommends: false
     state: present
-  when: ansible_facts["pkg_mgr"] == 'apt'
+  when:
+    - ansible_facts["pkg_mgr"] == 'apt'
+    - configure_packages_to_install | difference(homelab_installed_packages) | length > 0 # Skip the no-op call
   register: configure_packages_installed_apt
 
 - name: Remove not-wanted all-(package manager) packages
   ansible.builtin.package:
     name: "{{ configure_packages_to_remove }}"
     state: absent
+  when: configure_packages_to_remove | intersect(homelab_installed_packages) | length > 0 # Skip the no-op call
