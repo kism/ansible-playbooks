@@ -4,3 +4,6 @@
 
 - name: Include nginx TLS tasks
   ansible.builtin.include_tasks: 03-nginx-tls.yml
+
+- name: Include Cloudflare DNS tasks
+  ansible.builtin.include_tasks: 04-cloudflare-dns.yml

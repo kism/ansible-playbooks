@@ -5,6 +5,8 @@
     gid: "{{ item.value.gid }}"
     state: present
   with_dict: "{{ configure_users_groups }}"
+  loop_control:
+    label: "{{ item.key }}"
 
 - name: Adding users to groups
   ansible.builtin.user:
@@ -13,6 +15,8 @@
     append: true
   when: item.value.groups is defined and item.value.groups is not none and item.value.groups | length > 0
   with_dict: "{{ homelab_users }}"
+  loop_control:
+    label: "{{ item.key }}"
 
 - name: Copy the kgadmins sudoers rule
   ansible.builtin.copy:

@@ -23,6 +23,8 @@
     path: "{{ item.path }}"
     mode: "0700"
   with_items: "{{ configure_users_home_dirs.files }}"
+  loop_control:
+    label: "{{ item.path }}"
   when: item.path != '/home'
 
 - name: Install zsh
@@ -38,6 +40,8 @@
     create_home: false
     append: false
   with_dict: "{{ homelab_users }}"
+  loop_control:
+    label: "{{ item.key }}"
 
 - name: Set passwords for login accounts
   ansible.builtin.user:

@@ -38,6 +38,8 @@
         mode: "0700"
       changed_when: false # This is not happening on the remote
       loop: "{{ configure_users_dotfiles }}"
+      loop_control:
+        label: "{{ item['home_dest'] }}"
 
     - name: Download dotfiles per vars to tmp folder
       ansible.builtin.get_url:
@@ -46,6 +48,8 @@
         mode: "0600"
       changed_when: false # This is not happening on the remote
       loop: "{{ configure_users_dotfiles }}"
+      loop_control:
+        label: "{{ item['home_dest'] }}"
 
     # root gets its own copy with a red tmux, editing it on the host made the copy below flip-flop every run
     - name: Copy dotfiles for root
@@ -63,6 +67,8 @@
         replace: "{{ item['replace'] }}"
       changed_when: false # This is not happening on the remote
       loop: "{{ configure_users_dotfiles_tmux_regex }}"
+      loop_control:
+        label: "{{ item['regexp'] }}"
 
 - name: Copy dotfiles to each user's home
   become: true # partial-become lint wants it next to become_user
