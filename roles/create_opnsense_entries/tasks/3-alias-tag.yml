@@ -7,7 +7,10 @@
     url: "firewall/alias/getAliasUUID/{{ create_opnsense_entries_tag.alias }}"
   register: create_opnsense_entries_alias_uuid
 
+# getAliasUUID returns [] instead of {uuid: ...} when there's no such alias, which only happens in --check on a new host
+# (the alias task above didn't really create it), so skip tagging, the alias task already shows the change
 - name: Get the alias
+  when: create_opnsense_entries_alias_uuid.response.uuid is defined
   oxlorg.opnsense.raw:
     firewall: "{{ opnsense_firewall }}"
     api_key: "{{ secret_opnsense_api_key }}"
@@ -19,7 +22,9 @@
   vars:
     create_opnsense_entries_wanted_categories: "{{ create_opnsense_entries_tag.categories | map('extract', create_opnsense_entries_category_uuids) | list }}"
     create_opnsense_entries_alias_categories: "{{ create_opnsense_entries_alias.response.alias.categories | dict2items | selectattr('value.selected', 'in', [1, '1']) | map(attribute='key') | list }}"
-  when: create_opnsense_entries_wanted_categories | difference(create_opnsense_entries_alias_categories) | length > 0
+  when: >-
+    create_opnsense_entries_alias_uuid.response.uuid is defined
+    and create_opnsense_entries_wanted_categories | difference(create_opnsense_entries_alias_categories) | length > 0
   oxlorg.opnsense.raw:
     firewall: "{{ opnsense_firewall }}"
     api_key: "{{ secret_opnsense_api_key }}"
