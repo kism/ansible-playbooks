@@ -126,9 +126,12 @@ transforms:
       msg = strip_whitespace(strip_ansi_escape_codes(to_string(.message) ?? ""))
       .message = msg
 
-      m, err = parse_regex(msg, r'^\[(?P<l>Trace|Debug|Info|Warn|Error|Fatal)\] ') # sonarr, radarr, prowlarr
-      if err != null { m, err = parse_regex(msg, r'^\S+ \[(?P<l>[a-z]+)\]\[') } # seerr, after the ANSI strip
-      if err != null { m, err = parse_regex(msg, r'^\d{4}-\d\d-\d\d \S+ (?P<l>[A-Z]+) ') } # flaresolverr
+      # rest is the line without its level tag (and seerr/flaresolverr's own timestamp), .level and _time already carry them.
+      # (?s) so rest keeps a multiline event's stack trace
+      m, err = parse_regex(msg, r'(?s)^\[(?P<l>Trace|Debug|Info|Warn|Error|Fatal)\] (?P<rest>.*)') # sonarr, radarr, prowlarr
+      if err != null { m, err = parse_regex(msg, r'(?s)^\S+ \[(?P<l>[a-z]+)\](?P<rest>\[.*)') } # seerr, after the ANSI strip
+      if err != null { m, err = parse_regex(msg, r'(?s)^\d{4}-\d\d-\d\d \S+ (?P<l>[A-Z]+) +(?P<rest>.*)') } # flaresolverr
+      if err == null { .message = to_string(m.rest) }
       # No level in the line (linuxserver init/banner): stderr without a level is a warning, not an error
       lvl = if err == null { downcase(to_string(m.l)) } else if .stream == "stderr" { "warning" } else { "info" }
       # string() fails on null (not in the map), which keeps lvl
@@ -305,7 +308,7 @@ tests:
           - type: vrl
             source: |
               assert_eq!(.level, "info")
-              assert_eq!(.message, "[Info] RssSyncService: Starting RSS Sync")
+              assert_eq!(.message, "RssSyncService: Starting RSS Sync")
 
   - name: "docker arr warn"
     inputs:
@@ -339,6 +342,7 @@ tests:
             source: |
               assert_eq!(.level, "error")
               assert!(contains(string!(.message), "   at FFMpegCore"))
+              assert!(starts_with(string!(.message), "VideoFileInfoReader: Unable to parse"))
 
   - name: "docker arr debug"
     inputs:
@@ -387,7 +391,7 @@ tests:
           - type: vrl
             source: |
               assert_eq!(.level, "error")
-              assert!(starts_with(string!(.message), "2026-12-01T01:55:00.031Z [error][Jellyfin API]: "))
+              assert!(starts_with(string!(.message), "[Jellyfin API]: Something went wrong"))
 
   - name: "docker seerr info"
     inputs:
@@ -420,6 +424,7 @@ tests:
           - type: vrl
             source: |
               assert_eq!(.level, "error")
+              assert_eq!(.message, "Error: Error solving the challenge. Timeout after 60.0 seconds.")
 
   - name: "docker flaresolverr info"
     inputs:
@@ -452,6 +457,7 @@ tests:
           - type: vrl
             source: |
               assert_eq!(.level, "info")
+              assert_eq!(.message, "[ls.io-init] done.")
 
   - name: "docker stderr without a level"
     inputs:
