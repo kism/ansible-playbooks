@@ -65,7 +65,7 @@
 
 - name: Allow tailscale direct connections through firewall
   ansible.posix.firewalld:
-    service: tailscale
+    service: tailscale-alt
     zone: public
     permanent: true
     state: enabled

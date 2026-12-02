@@ -83,4 +83,4 @@ Prefix registered vars with the role name (e.g. `configure_firewall_pve_status`)
 ## OPNsense
 
 - Tag everything created through the OPNsense API (aliases, firewall rules, etc.) with the `Ansible` category, so it's obvious in the UI what's managed. Example: `roles/create_opnsense_entries/tasks/3-alias.yml` (creates the category if missing, tags via `3-alias-tag.yml`).
-- The oxlorg modules can't set categories on aliases, so set them through `oxlorg.opnsense.raw`. DHCP reservations and unbound overrides have no categories; they get a date-prefixed description instead.
+- The oxlorg modules can't set categories on aliases, so set them through `oxlorg.opnsense.raw`. DHCP reservations and unbound overrides have no categories; they get a date-prefixed description instead, the date of the last real change (the old description is reused when nothing else differs, see `roles/create_opnsense_entries/tasks/2-dns.yml`).

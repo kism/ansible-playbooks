@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<service>
-  <short>Tailscale</short>
-  <description>Tailscale direct peer connections.</description>
-  <port protocol="udp" port="41642"/>
-</service>

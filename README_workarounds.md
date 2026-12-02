@@ -72,7 +72,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 ## configure_locale
 
-- **Ghostty terminfo compiled with `tic`** (`roles/configure_locale/tasks/main.yml:35`)
+- **Ghostty terminfo compiled with `tic`** (`roles/configure_locale/handlers/main.yml:2`)
   - Why: the distros' terminfo doesn't include `xterm-ghostty`, which is the TERM Ghostty sets by default.
   - Check: `infocmp xterm-ghostty` on a fresh target. Last checked 2026-11-24: Debian 13 (ncurses 6.5) and Arch (6.6) ship the entry, but named `ghostty`, not `xterm-ghostty`. OL9 (6.2) and OL10 (6.4) have neither. Still needed while OL hosts exist, or until ncurses adds the `xterm-ghostty` alias.
 

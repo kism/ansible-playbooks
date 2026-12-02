@@ -1,0 +1,5 @@
+---
+- name: Install ghostty terminfo
+  ansible.builtin.command:
+    argv: [tic, -x, /usr/local/share/ghostty.infocmp]
+  changed_when: true # Handler, only runs when the infocmp source changed

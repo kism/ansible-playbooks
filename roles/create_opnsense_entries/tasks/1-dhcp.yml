@@ -1,9 +1,28 @@
 ---
+- name: Get existing dhcp reservations
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.list:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    target: dhcp_reservation
+  register: create_opnsense_entries_dhcp_existing
+
+# The description date is when the reservation last really changed, keep the old one unless ip, mac or description differ
 - name: Create a new dhcp entry if needed
   delegate_to: localhost
   become: false
   # The router's own IP is static, it doesn't need a reservation
   when: target_host_ip_address is defined and target_host_ip_address != homelab_router_ip
+  vars:
+    create_opnsense_entries_dhcp_old: >-
+      {{ create_opnsense_entries_dhcp_existing.data | selectattr('hostname', 'equalto', inventory_hostname) | first | default({}) }}
+    create_opnsense_entries_dhcp_same: >-
+      {{ create_opnsense_entries_dhcp_old.ip | default('') == target_host_ip_address
+         and create_opnsense_entries_dhcp_old.mac | default('') | lower == target_host_mac_address | lower
+         and (create_opnsense_entries_dhcp_old.description | default('')).endswith(': ' ~ ansible_host_description) }}
   oxlorg.opnsense.dhcp_reservation:
     firewall: "{{ opnsense_firewall }}"
     api_key: "{{ secret_opnsense_api_key }}"
@@ -12,5 +31,7 @@
     hostname: "{{ inventory_hostname }}"
     ip: "{{ target_host_ip_address }}"
     mac: "{{ target_host_mac_address }}"
-    description: "{{ now(fmt='%Y-%m-%d') }}: {{ ansible_host_description }}"
+    description: >-
+      {{ create_opnsense_entries_dhcp_old.description if create_opnsense_entries_dhcp_same | bool
+         else now(fmt='%Y-%m-%d') ~ ': ' ~ ansible_host_description }}
   notify: Reload kea config

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Tailscale (alt port)</short>
+  <description>Tailscale direct peer connections on 41642, 41641 is the built-in tailscale service.</description>
+  <port protocol="udp" port="41642"/>
+</service>
