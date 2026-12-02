@@ -4,7 +4,7 @@
     name: firewalld
     state: reloaded
 
-- name: Reload systemd
+- name: Restart docker-qbittorrent
   ansible.builtin.systemd_service:
     name: docker-qbittorrent
     daemon_reload: true

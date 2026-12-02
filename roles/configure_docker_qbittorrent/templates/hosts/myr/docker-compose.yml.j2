@@ -5,6 +5,8 @@ services:
     container_name: qbittorrent
     ports:
       - 8080:8080
+      - 6881:6881 # Listening port, OPNsense forwards it here
+      - 6881:6881/udp
     environment:
       - PUID=1086
       - PGID=1097

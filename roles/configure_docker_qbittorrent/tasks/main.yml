@@ -27,6 +27,7 @@
     mode: "0640"
     owner: root
     group: qbtuser
+  notify: Restart docker-qbittorrent
 
 - name: Pull images for docker-compose qbittorrent
   community.docker.docker_compose_v2_pull:

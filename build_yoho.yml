@@ -15,8 +15,8 @@
 
     # Purpose specific
     #- configure_cifs_server
-    #- configure_docker
-    #- configure_docker_qbittorrent
+    - configure_docker
+    - configure_docker_qbittorrent
     #- configure_docker_sabnzbd
     #- configure_docker_arr
     #- configure_ffmpeg
