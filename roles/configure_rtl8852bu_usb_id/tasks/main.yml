@@ -1,0 +1,7 @@
+---
+# Kernel lacks the Plugable USB ID, see README_workarounds.md
+- name: Bind Plugable RTL8852BU to rtw89_8852bu
+  ansible.builtin.copy:
+    src: 99-rtl8852bu-plugable.rules
+    dest: /etc/udev/rules.d/99-rtl8852bu-plugable.rules
+    mode: "0644"

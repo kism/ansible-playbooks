@@ -220,6 +220,12 @@ Things that work around someone else's bug or limitation. Check each one now and
   - Why: by default one input failing to start (docker down) kills the whole agent.
   - Check: telegraf changing that default. Last checked 2026-11-24 (v1.40.4 `models/running_input.go`): empty still falls through to `"error"`.
 
+## configure_rtl8852bu_usb_id
+
+- **udev rule adds the Plugable USB ID to rtw89_8852bu** (`roles/configure_rtl8852bu_usb_id/files/99-rtl8852bu-plugable.rules`, added 2026-12-02)
+  - Why: musicass's Plugable "802.11ax WLAN Adapter" (`2230:2042`, an RTL8852BU) isn't in the driver's ID table, so no `wlan0`.
+  - Check: `grep -i v2230p2042 /lib/modules/$(uname -r)/modules.alias`. Once it matches, drop the role. Last checked 2026-12-02 on 6.18.50+rpt-rpi-v7: no match.
+
 ## create_opnsense_entries
 
 - **`noqa: jinja[invalid]` on the MAC alias** (`roles/create_opnsense_entries/tasks/3-alias.yml:29`)

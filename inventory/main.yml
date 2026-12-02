@@ -123,6 +123,11 @@ nonansible:
       ansible_host_description: Kieran's MacBook Pro M4 WiFi
       target_host_ip_address: 10.42.0.46
       target_host_mac_address: 4a:41:fd:34:b1:45
+    kmbp-wifi2:
+      ansible_host: kmbp-wifi2.kg.lan
+      ansible_host_description: Kieran's MacBook Pro M4 WiFi (second private address)
+      target_host_ip_address: 10.42.0.48
+      target_host_mac_address: ce:93:5b:89:65:57
 
     kierans-iphone:
       ansible_host: kierans-iphone.kg.lan
@@ -196,6 +201,11 @@ nonansible:
       ansible_host_description: Black UGreen USB 3.0 GBE
       target_host_ip_address: 10.42.0.92
       target_host_mac_address: C8:A3:62:7D:DB:35
+    pgwifi01:
+      ansible_host: pgwifi01.kg.lan
+      ansible_host_description: Plugable USB WiFi 6 (RTL8852BU)
+      target_host_ip_address: 10.42.0.93
+      target_host_mac_address: 8c:ae:4c:f8:ed:a4
     gss:
       ansible_host: gss.kg.lan
       ansible_host_description: NetGear GSS108E

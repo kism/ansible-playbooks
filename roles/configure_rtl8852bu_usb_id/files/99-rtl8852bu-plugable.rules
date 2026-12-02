@@ -1,0 +1,2 @@
+# Plugable-branded RTL8852BU (2230:2042) isn't in rtw89_8852bu's ID table, bind it like a stock 0bda:b832
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2230", ATTR{idProduct}=="2042", RUN+="/bin/sh -c 'modprobe rtw89_8852bu && echo 2230 2042 ff 0bda b832 > /sys/bus/usb/drivers/rtw89_8852bu/new_id'"

@@ -14,6 +14,7 @@
     # Purpose specific
     - configure_concept_sd_rootfs
     - configure_audio_receiver
+    - configure_rtl8852bu_usb_id
 
     # No telegraf, this thing will be struggling
     # End
