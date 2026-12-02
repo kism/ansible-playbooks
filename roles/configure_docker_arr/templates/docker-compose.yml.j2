@@ -1,9 +1,16 @@
 ---
+x-logging: &arr-logging
+  driver: local # off journald, vector-arr ships these with levels parsed from the line, see vector.yaml on vic
+  options:
+    max-size: 20m
+    max-file: "3"
+
 services:
   # Sonarrs
   sonarr-main:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr-main
+    logging: *arr-logging
     environment:
       - PUID=1086
       - PGID=1086
@@ -25,6 +32,7 @@ services:
   sonarr-documentary:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr-documentary
+    logging: *arr-logging
     environment:
       - PUID=1086
       - PGID=1086
@@ -45,6 +53,7 @@ services:
   radarr-main:
     image: lscr.io/linuxserver/radarr:latest
     container_name: radarr-main
+    logging: *arr-logging
     environment:
       - PUID=1086
       - PGID=1086
@@ -64,6 +73,7 @@ services:
   radarr-4k:
     image: lscr.io/linuxserver/radarr:latest
     container_name: radarr-4k
+    logging: *arr-logging
     environment:
       - PUID=1086
       - PGID=1086
@@ -83,6 +93,7 @@ services:
   radarr-documentary:
     image: lscr.io/linuxserver/radarr:latest
     container_name: radarr-documentary
+    logging: *arr-logging
     environment:
       - PUID=1086
       - PGID=1086
@@ -102,6 +113,7 @@ services:
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
+    logging: *arr-logging
     environment:
       - PUID=1086
       - PGID=1086
@@ -116,6 +128,7 @@ services:
   seerr:
     image: ghcr.io/seerr-team/seerr:latest
     container_name: seerr
+    logging: *arr-logging
     init: true
     environment:
       - LOG_LEVEL=info
@@ -135,11 +148,22 @@ services:
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
+    logging: *arr-logging
     environment:
       - LOG_LEVEL=info
     ports:
       - 8191:8191
     restart: unless-stopped
+
+  vector-arr:
+    image: timberio/vector:0.62.0-alpine # same pin as vic, bump together
+    container_name: vector-arr
+    hostname: "{{ ansible_facts['hostname'] }}" # docker_logs sets .host from this, otherwise it's the container ID. Must match journald's _HOSTNAME
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - {{ arr_settings_base_dir }}/arr/vector.yaml:/etc/vector/vector.yaml:ro
+    restart: unless-stopped
+    # no logging override: its own logs stay on journald, so a broken shipper is still visible
 
 networks:
   net-arr:

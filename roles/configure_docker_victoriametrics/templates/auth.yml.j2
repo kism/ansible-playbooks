@@ -1,4 +1,4 @@
-{# Paths: <vmauth>/metrics -> victoriametrics, /logs -> victorialogs (journald + OPNsense syslog), /firewall -> firewall logs #}
+{# Paths: <vmauth>/metrics -> victoriametrics, /logs -> victorialogs (journald + OPNsense syslog), /firewall -> firewall logs, /docker -> vector (container logs from agents) #}
 {% macro url_map(legacy_paths=false) %}
   url_map:
     - src_paths: ["/metrics/.*"]
@@ -29,6 +29,13 @@ users:
     # ponytail: legacy, only bigbilly still uses it (unreachable 2026-11-24), remove once it has re-run configure_journal_upload
     - src_paths: ["/insert/journald/.*"]
       url_prefix: "http://victorialogs:9428"
+# vector agents next to docker stacks (vector-arr on yoho), can only push container logs
+- username: "docker"
+  password: "{{ secret_vector_docker_password }}"
+  url_map:
+    - src_paths: ["/docker/.*"]
+      url_prefix: "http://vector:8686"
+      drop_src_path_prefix_parts: 1
 {% for token in victoriametrics_bearer_tokens %}
 # {{ token.name }}
 - bearer_token: "{{ token.token }}"

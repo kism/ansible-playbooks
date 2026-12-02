@@ -1,0 +1,36 @@
+# vector-arr: ships the arr containers' logs to vic, no parsing here. Level/cleanup VRL and its tests are in
+# configure_docker_victoriametrics/files/vector.yaml, so a format fix is a vic-only deploy
+sources:
+  arr:
+    type: docker_logs
+    # Prefix match on name. Also the self-exclusion: the hostname override in the compose file
+    # breaks docker_logs' own-container detection (it matches HOSTNAME against the container ID)
+    include_containers: [sonarr-main, sonarr-documentary, radarr-main, radarr-4k, radarr-documentary, prowlarr, seerr, flaresolverr]
+    multiline:
+      # New event at an *arr level tag, a linuxserver init tag ([migrations], [ls.io-init]), or a leading date (seerr, flaresolverr).
+      # Everything else joins the event before it: blank lines, "[v4.0.20.3014] FFMpegCore..." exception headers,
+      # "   at ..." frames, response bodies. [a-z][a-z.-]* never matches "[v4.0...]", digits aren't allowed
+      start_pattern: '^(\[(Trace|Debug|Info|Warn|Error|Fatal|[a-z][a-z.-]*)\] |\d{4}-\d\d-\d\d[ T])'
+      condition_pattern: '^(\[(Trace|Debug|Info|Warn|Error|Fatal|[a-z][a-z.-]*)\] |\d{4}-\d\d-\d\d[ T])'
+      mode: halt_before
+      timeout_ms: 1000 # flushes the last event of a burst, arr traces print within ms
+
+sinks:
+  vic:
+    type: http
+    inputs: [arr]
+    uri: "{{ victoriametrics_url }}/docker/"
+    method: post
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    compression: gzip
+    auth:
+      strategy: basic
+      user: docker
+      password: "{{ secret_vector_docker_password }}"
+    buffer:
+      type: memory
+      max_events: 10000
+      when_full: block # docker keeps the logs, blocking just lags

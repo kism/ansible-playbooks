@@ -1,6 +1,8 @@
 # All OPNsense syslog (TCP 5514, one destination) -> vector
 #   filterlog       -> parse CSV + GeoIP on the source address -> victorialogs-firewall
 #   everything else -> victorialogs (general)
+# Container logs from vector agents next to docker stacks (vector-arr on yoho), http through vmauth /docker/
+#   -> level parsed from the line + multiline cleanup -> victorialogs (general), same fields as journald ingestion
 # Test with: docker exec vector vector test /etc/vector/vector.yaml
 # filterlog CSV layout (0-based):
 #   common: 0 rule, 1 subrule, 2 anchor, 3 rid (label hash), 4 interface, 5 reason, 6 action, 7 dir, 8 ipver
@@ -18,6 +20,14 @@ sources:
     type: syslog
     mode: tcp
     address: 0.0.0.0:5514
+
+  docker_agents:
+    type: http_server
+    address: 0.0.0.0:8686 # compose network only, reached through vmauth /docker/ (basic auth)
+    decoding:
+      codec: json
+    framing:
+      method: newline_delimited
 
 transforms:
   # Same fields victorialogs' own syslog listener produced, so queries from before vector keep working
@@ -96,6 +106,39 @@ transforms:
         }
       }
 
+  # Same field names and level vocabulary as journald ingestion, so the docker logs dashboard works unchanged.
+  # docker's journald driver sets the level from the fd (stdout info, stderr error), here it comes from the line
+  docker_parse:
+    type: remap
+    inputs: [docker_agents]
+    source: |
+      .CONTAINER_NAME = del(.container_name)
+      ._HOSTNAME = del(.host)
+      .IMAGE_NAME = del(.image)
+      .CONTAINER_ID = del(.container_id)
+      .timestamp = parse_timestamp(.timestamp, "%+") ?? now() # arrives as an RFC3339 string over http/json
+      del(.label) # compose labels, noise
+      del(.container_created_at)
+      del(.source_type)
+      del(.path) # http_server adds the request path
+
+      # seerr colours its level, *arr lines end in a space, multiline events end in blank lines
+      msg = strip_whitespace(strip_ansi_escape_codes(to_string(.message) ?? ""))
+      .message = msg
+
+      m, err = parse_regex(msg, r'^\[(?P<l>Trace|Debug|Info|Warn|Error|Fatal)\] ') # sonarr, radarr, prowlarr
+      if err != null { m, err = parse_regex(msg, r'^\S+ \[(?P<l>[a-z]+)\]\[') } # seerr, after the ANSI strip
+      if err != null { m, err = parse_regex(msg, r'^\d{4}-\d\d-\d\d \S+ (?P<l>[A-Z]+) ') } # flaresolverr
+      # No level in the line (linuxserver init/banner): stderr without a level is a warning, not an error
+      lvl = if err == null { downcase(to_string(m.l)) } else if .stream == "stderr" { "warning" } else { "info" }
+      # string() fails on null (not in the map), which keeps lvl
+      .level = string(get!({"trace": "debug", "warn": "warning", "fatal": "critical", "crit": "critical"}, [lvl])) ?? lvl
+
+  docker_drop_empty:
+    type: filter
+    inputs: [docker_parse]
+    condition: .message != "" # stray blank lines with no event before them
+
 sinks:
   victorialogs_firewall:
     type: elasticsearch
@@ -122,6 +165,19 @@ sinks:
       _msg_field: message
       _time_field: timestamp
       _stream_fields: hostname,app_name,proc_id # victorialogs' syslog listener default
+
+  victorialogs_docker:
+    type: elasticsearch
+    inputs: [docker_drop_empty]
+    endpoints: ["http://victorialogs:9428/insert/elasticsearch/"]
+    mode: bulk
+    api_version: v8
+    healthcheck:
+      enabled: false
+    query:
+      _msg_field: message
+      _time_field: timestamp
+      _stream_fields: _HOSTNAME,CONTAINER_NAME # same as -journald.streamFields gives containers
 
 tests:
   - name: general line keeps the old victorialogs syslog fields
@@ -233,3 +289,213 @@ tests:
               assert_eq!(.src_ip, "176.179.185.104")
               assert!(!exists(.src_port))
               assert!(!exists(.dst_port))
+
+  - name: "docker arr info, trailing space trimmed"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "[Info] RssSyncService: Starting RSS Sync "
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "info")
+              assert_eq!(.message, "[Info] RssSyncService: Starting RSS Sync")
+
+  - name: "docker arr warn"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "[Warn] QualityFinder: Unable to find exact quality for DVD and 576. Using Bluray-576p as fallback "
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "warning")
+
+  - name: "docker arr error with stack trace in one event"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "[Error] VideoFileInfoReader: Unable to parse media info from file: /tv/x/VIDEO_TS/VTS_06_0.IFO \n\n[v4.0.20.3014] FFMpegCore.Exceptions.FFMpegException: ffprobe exited with non-zero exit-code\n   at FFMpegCore.FFProbe.GetStreamJson(String filePath)\n\n"
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "error")
+              assert!(contains(string!(.message), "   at FFMpegCore"))
+
+  - name: "docker arr debug"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "[Debug] Bootstrap: Starting in Interactive mode "
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "debug")
+
+  - name: "docker arr fatal"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "[Fatal] ConsoleApp: EPIC FAIL"
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "critical")
+
+  - name: "docker seerr error, ANSI stripped"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "2026-12-01T01:55:00.031Z [\u001b[31merror\u001b[39m][Jellyfin API]: Something went wrong while getting library content from the Jellyfin server: connect EHOSTUNREACH 10.42.0.22:443 {}"
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "error")
+              assert!(starts_with(string!(.message), "2026-12-01T01:55:00.031Z [error][Jellyfin API]: "))
+
+  - name: "docker seerr info"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "2026-12-02T00:05:00.005Z [\u001b[32minfo\u001b[39m][Jobs]: Starting scheduled job: Jellyfin Recently Added Scan "
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "info")
+
+  - name: "docker flaresolverr error"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "2026-11-30 14:27:08 ERROR    Error: Error solving the challenge. Timeout after 60.0 seconds."
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "error")
+
+  - name: "docker flaresolverr info"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "2026-12-01 23:30:34 INFO     Challenge solved!"
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "info")
+
+  - name: "docker linuxserver init"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "[ls.io-init] done."
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "info")
+
+  - name: "docker stderr without a level"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "Bad thing"
+          stream: stderr
+          container_name: radarr-4k
+          host: yoho
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "warning")
+
+  - name: "docker field mapping"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "[Info] x"
+          stream: stdout
+          container_name: radarr-4k
+          host: yoho
+          timestamp: "2026-12-02T01:00:00.123456789Z"
+    outputs:
+      - extract_from: docker_drop_empty
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "info")
+              assert_eq!(.CONTAINER_NAME, "radarr-4k")
+              assert_eq!(._HOSTNAME, "yoho")
+              assert!(is_timestamp(.timestamp))
+              assert!(!exists(.label))
+              assert!(!exists(.container_name))
+
+  - name: "docker blank line is dropped"
+    inputs:
+      - insert_at: docker_parse
+        type: log
+        log_fields:
+          message: "   "
+          stream: stdout
+    no_outputs_from: [docker_drop_empty]

@@ -57,6 +57,15 @@
   notify:
     - Restart docker-arr
 
+- name: Copy vector-arr config
+  ansible.builtin.template:
+    src: templates/vector.yaml.j2
+    dest: "{{ arr_settings_base_dir }}/arr/vector.yaml"
+    mode: "0600" # vic basic auth password, vector runs as root in the container
+  diff: false # contains the vic password
+  notify:
+    - Restart docker-arr
+
 - name: Pull images for docker-compose arr
   community.docker.docker_compose_v2_pull:
     project_src: "{{ arr_settings_base_dir }}/arr/"
