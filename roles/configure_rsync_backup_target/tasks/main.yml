@@ -1,11 +1,13 @@
 ---
-- name: Rsync Target - Enable backup_svc account to use btrfs command without sudo password
+# yoho's /opt/scripts/backup_to_bigbilly.sh only runs: sudo btrfs subvolume snapshot -r <vol> <vol>/.snapshots/<date>
+- name: Rsync Target - Let backup_svc take read-only btrfs snapshots without a sudo password
   ansible.builtin.copy:
     dest: /etc/sudoers.d/backup_svc_btrfs
-    content: "backup_svc ALL=(ALL) NOPASSWD: /usr/bin/btrfs"
+    content: "backup_svc ALL=(root) NOPASSWD: /usr/bin/btrfs subvolume snapshot -r /srv/kism-bak-* /srv/kism-bak-*/.snapshots/*\n"
     owner: root
     group: root
     mode: "0440"
+    validate: visudo -cf %s
 
 - name: Rsync Target - Install rsync
   ansible.builtin.package:
