@@ -22,7 +22,7 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: "0775" # Matches what Fix perms below sets
+    mode: "0775" # Matches the zysystem.css tarball
     owner: root
     group: root
   loop:
@@ -46,20 +46,53 @@
   notify:
     - Reload reverse proxy nginx
 
-- name: Download css
-  ansible.builtin.shell:
-    cmd: |-
-      set -o pipefail
-      curl -LsS https://github.com/kism/zysystem.css/releases/download/main/grab.sh | bash
-    chdir: /usr/share/nginx/html/site/
-  changed_when: false # Sigh
+# The tarball is named after main's commit, so an existing file means nothing changed upstream
+- name: Get zysystem.css main commit
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/kism/zysystem.css/commits/main
+    headers:
+      Accept: application/vnd.github.sha
+    return_content: true
+  check_mode: false # Read-only GET, the sha is needed to plan the download
+  register: configure_reverse_proxy_zysystem_sha
 
-- name: Fix perms
+- name: Ensure /opt/zysystem.css exists
   ansible.builtin.file:
-    path: /usr/share/nginx/html/
-    recurse: true
-    mode: "u=rwX,g=rwX,o=rX"
-  changed_when: false # Sigh
+    path: /opt/zysystem.css
+    state: directory
+    mode: "0755"
+  register: configure_reverse_proxy_zysystem_dir
+
+- name: Check for zysystem.css tarball
+  ansible.builtin.stat:
+    path: /opt/zysystem.css/{{ configure_reverse_proxy_zysystem_sha.content }}.tar.gz
+  register: configure_reverse_proxy_zysystem_stat
+
+# GitHub ignores If-Modified-Since and get_url's check mode always reports changed, so only download a missing tarball
+# ponytail: old tarballs pile up in /opt/zysystem.css (~300 KB each), prune if it matters
+- name: Download zysystem.css tarball
+  ansible.builtin.get_url:
+    url: https://github.com/kism/zysystem.css/archive/{{ configure_reverse_proxy_zysystem_sha.content }}.tar.gz
+    dest: /opt/zysystem.css/{{ configure_reverse_proxy_zysystem_sha.content }}.tar.gz
+    mode: "0644"
+  register: configure_reverse_proxy_zysystem_tarball
+  when:
+    - not configure_reverse_proxy_zysystem_stat.stat.exists
+    - not (ansible_check_mode and configure_reverse_proxy_zysystem_dir is changed) # Dir isn't really created in check mode, get_url would fail
+
+# Archive already has 0664 files and 0775 dirs owned by root
+- name: Unpack zysystem.css static
+  ansible.builtin.unarchive:
+    src: /opt/zysystem.css/{{ configure_reverse_proxy_zysystem_sha.content }}.tar.gz
+    dest: /usr/share/nginx/html/site/
+    remote_src: true
+    extra_opts:
+      - --strip-components=1
+      - --wildcards
+      - "*/static/*"
+  when:
+    - configure_reverse_proxy_zysystem_tarball is changed
+    - not ansible_check_mode # Tarball isn't really downloaded in check mode
 
 - name: Ensure /opt/scripts exists, meta_onboard is usually skipped on rproxy
   ansible.builtin.file:

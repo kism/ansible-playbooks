@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run everything CI runs, keep going past failures like CI does, exit non-zero if any check failed.
+# ponytail: list mirrors .github/workflows/, keep them in sync
+#
+# Usage: ./scripts/ci
+
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+
+checks=(
+    "uv run ansible-taste"
+    "uv run scripts/audit/audit_compose.py"
+    "uv run scripts/audit/audit_nginx_logging.py"
+    "uv run scripts/audit/audit_site_monitoring.py"
+    "uv run scripts/audit/audit_injected_facts.py"
+    "uv run scripts/audit/audit_check_mode.py"
+    "uv run ansible-lint" # Whole repo and slow, so last
+)
+
+failed=()
+for check in "${checks[@]}"; do
+    echo "==> $check"
+    $check || failed+=("$check")
+done
+
+if [ ${#failed[@]} -gt 0 ]; then
+    echo
+    echo "Failed:"
+    printf '  %s\n' "${failed[@]}"
+    exit 1
+fi
+echo
+echo "All CI checks passed"

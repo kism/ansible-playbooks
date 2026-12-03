@@ -7,7 +7,7 @@ COMMENTED  only reachable through commented out lines (build playbook toggles, i
 A role counts as used if its name appears in a playbook, or in the tasks/handlers/meta
 of a role that's used (include_role, meta_onboard's loop list, meta dependencies).
 
-Usage: ./scripts/audit_unused_roles.py
+Usage: ./scripts/audit/audit_unused_roles.py
 """
 
 import re
@@ -19,7 +19,7 @@ from rich.console import Console
 # soft_wrap: long lines stay on one line for grep and CI logs, highlight: only the colours below
 console = Console(soft_wrap=True, highlight=False)
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 ROLES = sorted(p.name for p in (REPO / "roles").iterdir() if p.is_dir())
 # \b treats _ as a word char, so configure_docker won't match configure_docker_arr
 ROLE_RE = re.compile(r"\b(" + "|".join(sorted(ROLES, key=len, reverse=True)) + r")\b")

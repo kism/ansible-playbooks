@@ -4,7 +4,7 @@
 server_names come from configure_reverse_proxy's sites-available, the monitored hosts from host_vars
 (only {{ homelab_domain_external }} gets templated, it's all they use).
 
-Usage: ./scripts/audit_site_monitoring.py
+Usage: ./scripts/audit/audit_site_monitoring.py
 """
 
 import re
@@ -17,7 +17,7 @@ from rich.console import Console
 # soft_wrap: long lines stay on one line for grep and CI logs, highlight: only the colours below
 console = Console(soft_wrap=True, highlight=False)
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 SITE_GLOB = "roles/configure_reverse_proxy/files/hosts/*/sites-available/*.conf"
 
 

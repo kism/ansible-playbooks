@@ -7,7 +7,7 @@ inject_facts_as_vars = False, so these are undefined at runtime. ansible-lint ha
 Only Jinja is checked: {{ }} / {% %} in YAML strings and templates, plus bare-Jinja keys
 like when: and that:. Plain YAML keys named ansible_* (debug labels) are fine.
 
-Usage: ./scripts/audit_injected_facts.py
+Usage: ./scripts/audit/audit_injected_facts.py
 """
 
 import re
@@ -21,7 +21,7 @@ from rich.markup import escape
 # soft_wrap: long lines stay on one line for grep and CI logs, highlight: only the colours below
 console = Console(soft_wrap=True, highlight=False)
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 JINJA_RE = re.compile(r"\{\{(.*?)\}\}|\{%(.*?)%\}", re.DOTALL)
 STRING_RE = re.compile(r"'[^']*'|\"[^\"]*\"")  # literals like 'ansible_main' in group_names aren't vars
 NAME_RE = re.compile(r"\bansible_[a-z0-9_]+\b")

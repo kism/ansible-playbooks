@@ -4,7 +4,7 @@
 UNUSED    secret id not referenced anywhere in the repo
 MISMATCH  secret name doesn't match the var that looks it up
 
-Usage: $(./scripts/loadcreds) && ./scripts/audit_bws.py [project_id]
+Usage: $(./scripts/loadcreds) && ./scripts/audit/audit_bws.py [project_id]
 """
 
 import json
@@ -20,7 +20,7 @@ from rich.markup import escape
 # soft_wrap: long lines stay on one line for grep and CI logs, highlight: only the colours below
 console = Console(soft_wrap=True, highlight=False)
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 SKIP_DIRS = {".venv", ".git", "collections"}
 VAR_RE = re.compile(r"^\s*-?\s*([A-Za-z0-9_]+):")
 

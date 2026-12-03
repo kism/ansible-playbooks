@@ -6,7 +6,7 @@ Each server block that serves something (has a location, or listens on 443) need
   error_log  /var/log/nginx/vhosts/<name>.error
 and no two server_names may share a log file. Port 80 blocks that only redirect are skipped.
 
-Usage: ./scripts/audit_nginx_logging.py
+Usage: ./scripts/audit/audit_nginx_logging.py
 """
 
 import re
@@ -20,7 +20,7 @@ from rich.markup import escape
 # soft_wrap: long lines stay on one line for grep and CI logs, highlight: only the colours below
 console = Console(soft_wrap=True, highlight=False)
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 # ponytail: only sites-available/*.conf, configure_pve's single templated vhost isn't checked
 SITE_GLOB = "roles/*/files/hosts/*/sites-available/*.conf"
 LOG_DIR = "/var/log/nginx/vhosts/"
