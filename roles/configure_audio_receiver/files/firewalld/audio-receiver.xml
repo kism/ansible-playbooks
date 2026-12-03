@@ -8,6 +8,7 @@
   <port protocol="tcp" port="5000"/>
   <port protocol="tcp" port="7000"/>
   <port protocol="udp" port="6000-6009"/>
+  <!-- AirPlay 2 picks random ephemeral ports per session (seen 2026-12-03: udp 38167/58148, tcp 54851), so the whole range stays -->
   <port protocol="tcp" port="32768-60999"/>
   <port protocol="udp" port="32768-60999"/>
 </service>

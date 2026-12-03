@@ -1,7 +1,5 @@
 # Todo
 
-- `roles/configure_audio_receiver/files/firewalld/audio-receiver.xml`: opens `32768-60999` on both TCP and UDP, the whole ephemeral range. Probably AirPlay's RTP/timing ports; check which ones the receiver actually listens on (`ss -tulpn`) and narrow it, or pin the receiver to a fixed range.
-
 ## Bugs found in the 2026-11-24 role audit
 
 The rest were fixed on 2026-11-24.
