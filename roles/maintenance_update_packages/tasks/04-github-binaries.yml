@@ -1,0 +1,21 @@
+---
+# Only update GitHub-release binaries a configure_* role already installed, patching never installs new things
+- name: Find GitHub-release binaries
+  ansible.builtin.stat:
+    path: "/opt/{{ item }}/{{ item }}"
+  loop:
+    - lazydocker
+    - lazygit
+  register: maintenance_update_packages_github_bin_stat
+
+- name: Update lazydocker
+  ansible.builtin.include_role:
+    name: configure_docker
+    tasks_from: 02-lazydocker.yml
+  when: maintenance_update_packages_github_bin_stat.results[0].stat.exists
+
+- name: Update lazygit
+  ansible.builtin.include_role:
+    name: configure_dev_environment
+    tasks_from: 02-lazygit.yml
+  when: maintenance_update_packages_github_bin_stat.results[1].stat.exists

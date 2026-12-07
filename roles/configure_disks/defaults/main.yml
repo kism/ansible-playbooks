@@ -1,5 +1,9 @@
 ---
-# Build duperemove from source, only hosts that dedupe need it
-configure_disks_duperemove: false
+# Baremetal amd64 hosts with btrfs/xfs (the only filesystems duperemove can dedupe), the build is amd64 trixie only
+configure_disks_duperemove: >-
+  {{ ansible_facts['virtualization_role'] in ['host', 'NA']
+     and ansible_facts['architecture'] == 'x86_64'
+     and (disks_btrfs is defined
+          or ansible_facts['mounts'] | selectattr('fstype', 'in', ['btrfs', 'xfs']) | list | length > 0) }}
 configure_disks_duperemove_version: "0.15.2"
 configure_disks_duperemove_build_cache_dir: "/tmp/duperemove/{{ configure_disks_duperemove_version }}"

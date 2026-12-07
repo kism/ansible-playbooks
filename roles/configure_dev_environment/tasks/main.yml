@@ -1,3 +1,6 @@
 ---
 - name: Include tasks for installing dev packages
   ansible.builtin.include_tasks: 01-dev-packages.yml
+
+- name: Include tasks for installing lazygit
+  ansible.builtin.include_tasks: 02-lazygit.yml

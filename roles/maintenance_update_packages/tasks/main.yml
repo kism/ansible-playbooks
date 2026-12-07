@@ -17,3 +17,6 @@
 
 - name: Run docker update routine if needed
   ansible.builtin.include_tasks: "03-docker.yml"
+
+- name: Include tasks for GitHub-release binaries
+  ansible.builtin.include_tasks: "04-github-binaries.yml"

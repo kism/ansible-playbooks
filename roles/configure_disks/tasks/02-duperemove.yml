@@ -4,6 +4,7 @@
   delegate_to: localhost
   become: false
   run_once: true
+  check_mode: false # Only fills the local build cache, the tasks after it read runtime-packages.txt even in --check
   ansible.builtin.command:
     argv:
       - docker
@@ -47,6 +48,7 @@
     src: /opt/duperemove/duperemove
     dest: /usr/bin/duperemove
     state: link
+    force: true # src only exists after the copy above, which --check skips
 
 - name: Remove old duperemove from /usr/local/bin, it would shadow /usr/bin
   ansible.builtin.file:

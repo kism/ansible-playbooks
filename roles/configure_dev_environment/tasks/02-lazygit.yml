@@ -1,0 +1,34 @@
+---
+# ponytail: copy of configure_docker 02-lazydocker.yml, factor out if a third GitHub-release binary shows up
+- name: Get github api response for lazygit
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/jesseduffield/lazygit/releases/latest
+  register: configure_dev_environment_lazygit_github
+  check_mode: false # read-only GET, uri is skipped in check mode otherwise
+
+- name: Create lazygit directory
+  ansible.builtin.file:
+    path: /opt/lazygit
+    state: directory
+    mode: "0755"
+
+- name: Install lazygit
+  ansible.builtin.unarchive:
+    src: >-
+      {{ configure_dev_environment_lazygit_github.json.assets |
+         selectattr('name', 'search', '_linux_' ~ ('arm64' if ansible_facts['architecture'] == 'aarch64' else ansible_facts['architecture']) ~ '\.tar\.gz$') |
+         map(attribute='browser_download_url') |
+         first }}
+    dest: /opt/lazygit
+    include:
+      - lazygit
+    remote_src: true
+    mode: "0755"
+
+# OL sudo secure_path and root's login PATH skip /usr/local/bin, /usr/bin is in every PATH
+- name: Symlink lazygit into PATH
+  ansible.builtin.file:
+    src: /opt/lazygit/lazygit
+    dest: /usr/bin/lazygit
+    state: link
+    force: true # src only exists after the copy above, which --check skips

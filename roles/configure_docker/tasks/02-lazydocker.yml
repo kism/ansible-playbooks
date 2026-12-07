@@ -30,6 +30,7 @@
     src: /opt/lazydocker/lazydocker
     dest: /usr/bin/lazydocker
     state: link
+    force: true # src only exists after the copy above, which --check skips
 
 - name: Remove old lazydocker from /usr/local/bin
   ansible.builtin.file:
