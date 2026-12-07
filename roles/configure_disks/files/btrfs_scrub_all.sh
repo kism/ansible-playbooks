@@ -10,9 +10,20 @@ exec > >(sed -u -e '/ERROR/s/^/<3>/' -e '/WARNING/s/^/<4>/') 2>&1
 rc=0
 for mount in $(findmnt -t btrfs -nro TARGET); do
     echo "Running scrub on $mount"
+    result=ok prio=6
     if ! btrfs scrub start -Bd "$mount"; then
         echo "ERROR: scrub of $mount found errors or failed"
-        rc=1
+        rc=1 result=errors prio=3
     fi
+    # One structured journal entry per mount: the counters land as SCRUB_* fields in victorialogs, the
+    # multi-line text above never says which mount it's for. -R prints the raw totals as "\tkey: value"
+    {
+        echo "MESSAGE=scrub result $mount: $result"
+        echo "PRIORITY=$prio"
+        echo "SYSLOG_IDENTIFIER=btrfs-scrub"
+        echo "SCRUB_MOUNT=$mount"
+        echo "SCRUB_RESULT=$result"
+        btrfs scrub status -R "$mount" | awk '{k=$1; sub(/:$/,"",k); v=$0; sub(/^[^:]*: */,"",v)} k ~ /^([a-z_]+|Status|Duration)$/ {print "SCRUB_" toupper(k) "=" v}'
+    } | logger --journald
 done
 exit $rc
