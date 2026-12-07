@@ -1,5 +1,5 @@
 {# Paths: <vmauth>/metrics -> victoriametrics, /logs -> victorialogs (journald + OPNsense syslog), /firewall -> firewall logs, /docker -> vector (container logs from agents) #}
-{% macro url_map(legacy_paths=false) %}
+{% macro url_map() %}
   url_map:
     - src_paths: ["/metrics/.*"]
       url_prefix: "http://victoriametrics:8428"
@@ -10,13 +10,6 @@
     - src_paths: ["/firewall/.*"]
       url_prefix: "http://victorialogs-firewall:9428"
       drop_src_path_prefix_parts: 1
-{% if legacy_paths %}
-    # Legacy unprefixed paths, only for clients that haven't re-run since the /metrics /logs split
-    - src_paths: ["/insert/.*", "/select/.*"]
-      url_prefix: "http://victorialogs:9428"
-    - src_paths: ["/.*"]
-      url_prefix: "http://victoriametrics:8428"
-{% endif %}
 {% endmacro %}
 users:
 # systemd-journal-upload on every host, can only push logs
@@ -26,9 +19,6 @@ users:
     - src_paths: ["/logs/insert/journald/.*"]
       url_prefix: "http://victorialogs:9428"
       drop_src_path_prefix_parts: 1
-    # ponytail: legacy, only bigbilly still uses it (unreachable 2026-11-24), remove once it has re-run configure_journal_upload
-    - src_paths: ["/insert/journald/.*"]
-      url_prefix: "http://victorialogs:9428"
 # vector agents next to docker stacks (vector-arr on yoho), can only push container logs
 - username: "docker"
   password: "{{ secret_vector_docker_password }}"
@@ -39,7 +29,7 @@ users:
 {% for token in victoriametrics_bearer_tokens %}
 # {{ token.name }}
 - bearer_token: "{{ token.token }}"
-{{ url_map(token.legacy_paths | default(false)) }}
+{{ url_map() }}
 {% endfor %}
 {% for user in victoriametrics_users %}
 - username: "{{ user.name }}"

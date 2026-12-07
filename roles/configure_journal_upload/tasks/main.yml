@@ -36,6 +36,21 @@
     mode: "0640"
   notify: Restart systemd-journal-upload
 
+- name: Create systemd-journal-upload drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/systemd-journal-upload.service.d
+    state: directory
+    mode: "0755"
+
+- name: Keep retrying systemd-journal-upload while vic is unreachable
+  ansible.builtin.copy:
+    src: retry.conf
+    dest: /etc/systemd/system/systemd-journal-upload.service.d/retry.conf
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart systemd-journal-upload
+
 - name: Enable and start systemd-journal-upload
   ansible.builtin.systemd_service:
     name: systemd-journal-upload

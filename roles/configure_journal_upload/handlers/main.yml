@@ -5,6 +5,10 @@
     argv: [semodule, --install, /etc/selinux/local_journal_upload.cil]
   changed_when: true # only runs when the .cil changed
 
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
 - name: Restart systemd-journal-upload
   ansible.builtin.systemd_service:
     name: systemd-journal-upload

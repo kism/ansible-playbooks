@@ -1,2 +1,9 @@
 [Upload]
 URL={{ victoriametrics_url | regex_replace('://', '://journal:' ~ (secret_victorialogs_journal_password | urlencode) ~ '@') }}/logs/insert/journald
+{% if victoriametrics_url is match('https://') %}
+{# Over https it defaults to a client cert and /etc/ssl/ca/trusted.pem; "-" turns the cert off, trust the system CAs #}
+ServerKeyFile=-
+ServerCertificateFile=-
+{# ponytail: Debian/Arch bundle path, only bigbilly uses https. Fedora would need /etc/pki/tls/certs/ca-bundle.crt #}
+TrustedCertificateFile=/etc/ssl/certs/ca-certificates.crt
+{% endif %}

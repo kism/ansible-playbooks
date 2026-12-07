@@ -20,7 +20,7 @@
       loop: "{{ configure_motd_apt_unwanted_files }}"
 
     # ponytail: one-off cleanup of the old dpkg re-apply hook, dpkg keeps edited conffiles on upgrade/reinstall
-    # (tested 2026-11-24, ubuntu 24.04) so it isn't needed. Delete once bigbilly and musicass have run it
+    # (tested 2026-11-24, ubuntu 24.04) so it isn't needed. Delete once musicass has run it (bigbilly done 2026-12-07)
     - name: Remove old apt post-invoke motd hook
       ansible.builtin.file:
         path: "{{ item }}"

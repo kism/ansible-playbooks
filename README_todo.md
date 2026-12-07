@@ -1,3 +1,5 @@
 # Todo
 
-Nothing open.
+headscale address per headplain
+
+headplane host adding method

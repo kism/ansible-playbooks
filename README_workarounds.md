@@ -33,9 +33,6 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 ## configure_docker_victoriametrics
 
-- **vmauth legacy paths for bigbilly** (`legacy_paths: true` on its token in `inventory/host_vars/vic.yml`, the journal user's old route in `templates/auth.yml.j2`, rproxy `vic.conf`, added 2026-11-24)
-  - Why: everything moved to `/metrics`, `/logs` and `/firewall`, but bigbilly was unreachable and still posts to the old root and `/insert/journald/` paths.
-  - Check: once bigbilly is reachable, run `configure_telegraf.yml` and `configure_journal_upload.yml` on it. Then remove `legacy_paths: true`, the journal user's `ponytail: legacy` route, and the old `/insert/journald/` location in `vic.conf`.
 - **Daily SIGHUP to vector for GeoIP** (`roles/configure_docker_victoriametrics/files/vector-geoip-reload.timer`, added 2026-11-24)
   - Why: vector only reads the mmdb at startup or on SIGHUP. Replacing the file alone does nothing (tested 2026-11-24 on 0.62).
   - Check: the vector changelog for automatic `enrichment_tables` file reloads. Retest by swapping the mmdb and querying a known IP.
@@ -89,7 +86,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 - **`KillMode=none` plus a pre-start umount** (`roles/configure_mergerfs/templates/mergerfs.service.j2:7`)
   - Why (inferred): a crashed FUSE process leaves a dead mount ("Transport endpoint is not connected"). `KillMode=none` is from mergerfs's example unit; systemd has deprecated it and warns.
-  - Check: `journalctl -u mergerfs | grep -i KillMode`, and mergerfs's current example unit. Last checked 2026-11-24: upstream's quickstart unit (`mkdocs/docs/quickstart.md`) still uses `KillMode=none`, the same as ours apart from the pre-start umount. bigbilly was unreachable, so the journal wasn't checked.
+  - Check: `journalctl -u mergerfs | grep -i KillMode`, and mergerfs's current example unit. Last checked 2026-11-24: upstream's quickstart unit (`mkdocs/docs/quickstart.md`) still uses `KillMode=none`, the same as ours apart from the pre-start umount. bigbilly (2026-12-07, systemd 257) logs the `KillMode=none` deprecation warning but still honours it.
 
 ## configure_misc
 
@@ -150,9 +147,6 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 ## configure_packages
 
-- **iotop → iotop-c migration** (`roles/configure_packages/tasks/01-all.yml:5`, marked TEMP)
-  - Why: iotop-c only provides `iotop`, so the old package conflicts.
-  - Check: `rpm -q iotop` / `dpkg -l iotop` on every host. Once none have it, delete the tasks. Last checked 2026-11-25: gone from all 15 reachable hosts, musicass and x230t (only `iotop-c`, which pacman also answers to `iotop`). bigbilly (Debian) was unreachable and could still have it.
 - **neofetch fallback for fastfetch** (`roles/configure_packages/tasks/04-fastfetch.yml:2`)
   - Why (inferred): fastfetch isn't packaged on older distros.
   - Check: `dnf info fastfetch` / `apt-cache policy fastfetch` on each host.
@@ -203,7 +197,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 - **sshd restarted, not reloaded** (`roles/configure_sshd/handlers/main.yml:2`)
   - Why: on Debian 13 a SIGHUP'd sshd can't rebind while `ssh.socket` holds the port.
-  - Check: `systemctl is-enabled ssh.socket` on Debian 13 hosts. Last checked 2026-11-25: disabled on pvematt, pvewill and musicass (Raspbian 13). Only bigbilly (Debian) is unchecked, it was unreachable.
+  - Check: `systemctl is-enabled ssh.socket` on Debian 13 hosts. Last checked 2026-12-07: disabled on every Debian 13 host (pvematt, pvewill, musicass, bigbilly), so a reload would do. Kept: restart is harmless and survives ssh.socket getting enabled.
 - **RedHat's `01-permitrootlogin.conf` deleted** (`roles/configure_sshd/tasks/01-nonpve.yml:27`)
   - Why (inferred): the EL/OL installer drops in `PermitRootLogin yes`, and sshd takes the first value it reads, so `01-` beats our `90-`.
   - Check: `ls /etc/ssh/sshd_config.d/; sshd -T | grep permitrootlogin` on a fresh OL image. Last checked 2026-11-24: not in the oraclelinux:9/10 images or the OL10 LXC rootfs. It's written by the Anaconda installer's "allow root SSH login" option, so it only matters for ISO installs like gsb (KVM). Keep it while any host is installed from an ISO.
