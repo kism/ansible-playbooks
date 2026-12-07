@@ -2,11 +2,11 @@
 
 Things that work around someone else's bug or limitation. Check each one now and then, and remove the workaround once it's no longer needed.
 
-"(inferred)" means no comment in the code states the reason; it was worked out from what the code does. Line numbers are as of 2026-11-24.
+"(inferred)" means no comment in the code states the reason; it was worked out from what the code does. Line numbers are as of 2026-12-07.
 
 ## configure_certbot
 
-- **certbot rate-limit errors ignored** (`roles/configure_certbot/tasks/main.yml:48`)
+- **certbot rate-limit errors ignored** (`roles/configure_certbot/tasks/main.yml:49`)
   - Why: Let's Encrypt's "too many certificates" rate limit otherwise fails the run. It also hides that the cert wasn't renewed.
   - Check: `grep -i "too many" /var/log/letsencrypt/letsencrypt.log*`. Last checked 2026-11-24: no hits in 67 logs, and the cert is valid until 2027-02-18 (`certbot_renew.timer` renews it). The Ansible run only issues a cert when `/etc/letsencrypt` is fresh, i.e. on a rebuild, which is when the 5-per-week duplicate limit hits, so it's worth keeping for rebuild loops.
 
@@ -15,7 +15,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 - **duperemove built from source in Docker** (`roles/configure_disks/files/duperemove/Dockerfile:1`)
   - Why: Debian only packages 0.11. The build skips `make install` because that needs pandoc.
   - Check: `apt-cache policy duperemove`. At 0.15 or later, drop the build. Last checked 2026-11-24: trixie and trixie-backports have 0.11.2, sid has 0.15.2 (same as the build). Drop the build once it reaches trixie-backports, or with Debian 14.
-- **duperemove and lazydocker symlinked into `/usr/bin`** (`roles/configure_disks/tasks/02-duperemove.yml:44`, `roles/configure_docker/tasks/02-lazydocker.yml:26`)
+- **duperemove and lazydocker symlinked into `/usr/bin`** (`roles/configure_disks/tasks/02-duperemove.yml:44`, `roles/configure_docker/tasks/02-lazydocker.yml:27`)
   - Why: on Oracle Linux, sudo's `secure_path` and root's login PATH skip `/usr/local/bin`.
   - Check: `sudo grep secure_path /etc/sudoers` and `sudo -i sh -c 'echo $PATH'` on an OL host. Last checked 2026-11-24: still `/sbin:/bin:/usr/sbin:/usr/bin` on every OL host, and root's login PATH lacks `/usr/local/bin` on most.
 
@@ -36,7 +36,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 - **Daily SIGHUP to vector for GeoIP** (`roles/configure_docker_victoriametrics/files/vector-geoip-reload.timer`, added 2026-11-24)
   - Why: vector only reads the mmdb at startup or on SIGHUP. Replacing the file alone does nothing (tested 2026-11-24 on 0.62).
   - Check: the vector changelog for automatic `enrichment_tables` file reloads. Retest by swapping the mmdb and querying a known IP.
-- **Vector Elasticsearch sink healthchecks disabled** (`roles/configure_docker_victoriametrics/files/vector.yaml:107`)
+- **Vector Elasticsearch sink healthchecks disabled** (`roles/configure_docker_victoriametrics/files/vector.yaml:152`)
   - Why: VictoriaLogs' Elasticsearch-compatible endpoint doesn't answer what vector's ES healthcheck probes. The VictoriaLogs docs recommend this setting.
   - Check: set it to `enabled: true` and look for healthcheck errors in `docker logs vector`. Last checked 2026-11-24 (vector 0.62, victoria-logs latest): still `Healthcheck failed ... 400 Bad Request`, data flows regardless.
 - **Vector image pinned** (`roles/configure_docker_victoriametrics/files/docker-compose.yml:42`)
@@ -100,18 +100,12 @@ Things that work around someone else's bug or limitation. Check each one now and
   - Why: Debian symlinks it to `/etc/default/keyboard`, which may not exist.
   - Check: `readlink -f /etc/vconsole.conf` on Debian 13. Last checked 2026-11-24 (debian:13 container): still there. On musicass (2026-11-25) it resolves, Raspbian ships `/etc/default/keyboard`. systemd's `/usr/lib/tmpfiles.d/debian.conf` creates `L+ /etc/vconsole.conf -> default/keyboard`, which dangles until `keyboard-configuration` is installed.
 
-## configure_motd
-
-- **sed strips the ESM adverts** (`roles/configure_motd/files/update-motd/50-sysinfo:29`)
-  - Why (inferred): Ubuntu Pro adverts appear in `/var/lib/update-notifier/updates-available`.
-  - Check: `cat` that file on a current Ubuntu host. No host runs Ubuntu as of 2026-11-24, so this code never runs; `$stamp` only exists on Ubuntu.
-
 ## configure_nginx
 
-- **Distro nginx packages removed on EL** (`roles/configure_nginx/tasks/01-redhat.yml:44`, "bit of a hack")
+- **Distro nginx packages removed on EL** (`roles/configure_nginx/tasks/01-redhat.yml:45`, "bit of a hack")
   - Why: AppStream's split nginx packages (`nginx-core`, modules) conflict with nginx.org's single package.
   - Check: `rpm -qa 'nginx*' --qf '%{NAME} %{RELEASE}\n' | grep -v ngx` on EL hosts. Last checked 2026-11-24 (oraclelinux:9 container): still needed. nginx.org's package has no `Obsoletes`, and installing it over AppStream nginx fails on `nginx-core` file conflicts (`/etc/logrotate.d/nginx`, `/etc/nginx/mime.types`). rproxy has no distro nginx left, only `nginx-filesystem`, which doesn't conflict.
-- **`module_hotfixes: true` on the nginx.org repo** (`roles/configure_nginx/tasks/01-redhat.yml:28`)
+- **`module_hotfixes: true` on the nginx.org repo** (`roles/configure_nginx/tasks/01-redhat.yml:29`)
   - Why (inferred, nginx.org's documented advice): stops dnf modularity hiding nginx.org packages behind the AppStream module. EL10 dropped modularity.
   - Check: `dnf module list nginx`. If OL9 is gone, this can go. Last checked 2026-11-24: rproxy (the only nginx host) is OL 9.9, and AppStream still has nginx module streams 1.22/1.24/1.26. Still needed until rproxy moves to OL10.
 
@@ -129,7 +123,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 ## configure_opnsense_syslog
 
-- **`reload: true` on the syslog module** (`roles/configure_opnsense_syslog/tasks/main.yml:18`)
+- **`reload: true` on the syslog module** (`roles/configure_opnsense_syslog/tasks/main.yml:24`)
   - Why: `oxlorg.opnsense.syslog` defaults `reload` to false, which saves the destination but never applies it to syslog-ng.
   - Check: the collection's changelog for a default change.
 
@@ -145,18 +139,12 @@ Things that work around someone else's bug or limitation. Check each one now and
   - Why: the minimal OL10 LXC image only ships baseos.
   - Check: `ls /etc/yum.repos.d/` on a fresh OL10 LXC template. Last checked 2026-11-24 (linuxcontainers build 20261112): still only `base.repo` and `base_latest.repo`, both baseos.
 
-## configure_packages
-
-- **neofetch fallback for fastfetch** (`roles/configure_packages/tasks/04-fastfetch.yml:2`)
-  - Why (inferred): fastfetch isn't packaged on older distros.
-  - Check: `dnf info fastfetch` / `apt-cache policy fastfetch` on each host.
-
 ## configure_postfix_gmail
 
 - **Distro `main.cf` keys commented out** (`roles/configure_postfix_gmail/tasks/main.yml:48`)
   - Why (inferred): stops duplicate keys conflicting with the blockinfile. `postconf -e` would be cleaner.
   - Check: `postconf -n` and `postfix check` warnings. Last checked 2026-11-24 (Postfix 3.10, pvematt/pvewill): no duplicate keys. The only warning was the deprecated `smtp_use_tls`, which was redundant with `smtp_tls_security_level = encrypt` and is now dropped from the block.
-- **Empty `smtp_sasl_security_options`** (`roles/configure_postfix_gmail/tasks/main.yml:64`)
+- **Empty `smtp_sasl_security_options`** (`roles/configure_postfix_gmail/tasks/main.yml:71`)
   - Why (inferred, from the gist it's based on): turns off `noplaintext,noanonymous` so Gmail's PLAIN login works. It also allows anonymous mechanisms.
   - Check: set it to `noanonymous` and send a test mail.
 
@@ -189,15 +177,12 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 ## configure_snapraid
 
-- **`sleep 240` then `hd-idle -t` on the parity disks** (`roles/configure_snapraid/templates/snapraid_helper.sh.j2:293`)
+- **`sleep 240` then `hd-idle -t` on the parity disks** (`roles/configure_snapraid/templates/snapraid_helper.sh.j2:288`)
   - Why (inferred): the drives or their USB bridge don't follow their own standby timers. The sleep lets final I/O settle before forcing spin-down.
   - Check: remove it and `hdparm -C /dev/disk/by-label/Eiko` a few minutes after a run.
 
 ## configure_sshd
 
-- **sshd restarted, not reloaded** (`roles/configure_sshd/handlers/main.yml:2`)
-  - Why: on Debian 13 a SIGHUP'd sshd can't rebind while `ssh.socket` holds the port.
-  - Check: `systemctl is-enabled ssh.socket` on Debian 13 hosts. Last checked 2026-12-07: disabled on every Debian 13 host (pvematt, pvewill, musicass, bigbilly), so a reload would do. Kept: restart is harmless and survives ssh.socket getting enabled.
 - **RedHat's `01-permitrootlogin.conf` deleted** (`roles/configure_sshd/tasks/01-nonpve.yml:27`)
   - Why (inferred): the EL/OL installer drops in `PermitRootLogin yes`, and sshd takes the first value it reads, so `01-` beats our `90-`.
   - Check: `ls /etc/ssh/sshd_config.d/; sshd -T | grep permitrootlogin` on a fresh OL image. Last checked 2026-11-24: not in the oraclelinux:9/10 images or the OL10 LXC rootfs. It's written by the Anaconda installer's "allow root SSH login" option, so it only matters for ISO installs like gsb (KVM). Keep it while any host is installed from an ISO.
@@ -234,7 +219,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 ## create_proxmox_ct
 
-- **`lineinfile` into `/etc/pve/lxc/<id>.conf`** (`roles/create_proxmox_ct/tasks/main.yml:43`)
+- **`lineinfile` into `/etc/pve/lxc/<id>.conf`** (`roles/create_proxmox_ct/tasks/main.yml:45`)
   - Why (inferred): the PVE API, and so `community.proxmox`, won't set raw `lxc.*` keys.
   - Check: whether everything in `proxmox_ct_conf_extra` is settable through module params. Last checked 2026-11-24 (PVE 9.2, community.proxmox 2.1.0): all of it now is. The `mpN` bind mounts (yoho, kismnas) map to `mount_volumes`. The `lxc.cgroup2.devices.allow` + `lxc.mount.entry` pairs for `/dev/net/tun` and `/dev/nvidia*` (pvpn, yoho, stream, jf) map to `mount_devices` (`devN: /dev/...`), which also stops hardcoding nvidia-uvm's dynamic major (511). Not switched yet, it needs a test CT create.
 

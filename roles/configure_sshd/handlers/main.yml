@@ -1,5 +1,5 @@
 ---
-# Restart not reload, a SIGHUP'd sshd can't rebind when ssh.socket holds the port (Debian 13)
+# Restart not reload: if ssh.socket holds the port (Debian 13 option, disabled on all hosts as of 2026-12-07), a SIGHUP'd sshd can't rebind; restart works either way
 - name: Restart sshd
   ansible.builtin.systemd_service:
     name: sshd

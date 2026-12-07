@@ -1,20 +1,12 @@
 ---
-- name: Block for fastfetch/neofetch so I don't want both
-  block:
-    - name: Install fastfetch
-      ansible.builtin.package:
-        name: fastfetch
-        state: present
-      when: "'fastfetch' not in homelab_installed_packages" # Skip the no-op call
+- name: Install fastfetch
+  ansible.builtin.package:
+    name: fastfetch
+    state: present
+  when: "'fastfetch' not in homelab_installed_packages" # Skip the no-op call
 
-    - name: Remove neofetch if needed
-      ansible.builtin.package:
-        name: neofetch
-        state: absent
-      when: "'neofetch' in homelab_installed_packages" # Skip the no-op call
-
-  rescue:
-    - name: Install neofetch
-      ansible.builtin.package:
-        name: neofetch
-        state: present
+- name: Remove neofetch
+  ansible.builtin.package:
+    name: neofetch
+    state: absent
+  when: "'neofetch' in homelab_installed_packages" # Skip the no-op call
