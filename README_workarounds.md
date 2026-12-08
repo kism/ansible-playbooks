@@ -137,7 +137,7 @@ Things that work around someone else's bug or limitation. Check each one now and
   - Check: whether the rescue ever fires (`-v` output).
 - **makepkg `!debug` drop-in** (`roles/configure_package_manager/tasks/01-archlinux-26.yml:28`)
   - Why: pacman 6.1+ ships `OPTIONS=(... debug ...)` and builds `-debug` packages for every AUR build. Since 2026-11-24 this is `/etc/makepkg.conf.d/no-debug.conf` with `OPTIONS+=(!debug)`, where it used to rewrite the whole vendor line. makepkg's `in_opt_array` takes the last match.
-  - Check: `grep ^OPTIONS /etc/makepkg.conf` on a fresh Arch. Last checked 2026-11-24 (pacman 7.1): stock still has `debug`. Manjaro's (x230t, 2026-11-25) already has `!debug`, so this only matters on plain Arch.
+  - Check: `grep ^OPTIONS /etc/makepkg.conf` on a fresh Arch. Last checked 2026-11-24 (pacman 7.1): stock still has `debug`. Manjaro's (x230t, 2026-12-08) already has `!debug`, so this only matters on plain Arch.
 - **ol10_appstream added on OL10** (`roles/configure_package_manager/tasks/01-oraclelinux-10.yml:16`)
   - Why: the minimal OL10 LXC image only ships baseos.
   - Check: `ls /etc/yum.repos.d/` on a fresh OL10 LXC template. Last checked 2026-11-24 (linuxcontainers build 20261112): still only `base.repo` and `base_latest.repo`, both baseos.
@@ -194,7 +194,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 - **telegraf from the AUR on Arch** (`roles/configure_telegraf/tasks/01-pacman.yml:5`)
   - Why: it isn't in the official repos, and yay refuses to run as root.
-  - Check: `pacman -Si telegraf`. Last checked 2026-11-25 on x230t: not in the official repos, 1.40.3 installed from the AUR.
+  - Check: `pacman -Si telegraf`. Last checked 2026-12-08 on x230t: not in the official repos, 1.40.3 installed from the AUR.
 - **`skip_processors_after_aggregators = true`** (`roles/configure_telegraf/templates/telegraf.d/05-agent-common.conf:8`)
   - Why: silences the warning about the default changing in v1.41. There are no aggregators, so the value doesn't matter.
   - Check: once on v1.41+, delete the line and `journalctl -u telegraf | grep skip_processors` should be empty. Last checked 2026-11-24: latest release is v1.40.4, hosts on 1.40.3/1.40.4.
