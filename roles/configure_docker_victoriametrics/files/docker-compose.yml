@@ -39,7 +39,7 @@ services:
       - /var/lib/victorialogs-firewall:/victoria-logs-data
     restart: always
   vector:
-    image: timberio/vector:0.62.0-alpine # pinned, vector.yaml's VRL can break across releases, bump deliberately and run its tests
+    image: timberio/vector:0.63.0-alpine # pinned, vector.yaml's VRL can break across releases, bump deliberately and run its tests
     container_name: vector
     # All OPNsense syslog: filterlog parsed + GeoIP -> victorialogs-firewall, the rest -> victorialogs, see vector.yaml
     ports:

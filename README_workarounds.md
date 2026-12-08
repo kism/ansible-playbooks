@@ -41,7 +41,7 @@ Things that work around someone else's bug or limitation. Check each one now and
   - Check: set it to `enabled: true` and look for healthcheck errors in `docker logs vector`. Last checked 2026-11-24 (vector 0.62, victoria-logs latest): still `Healthcheck failed ... 400 Bad Request`, data flows regardless.
 - **Vector image pinned** (`roles/configure_docker_victoriametrics/files/docker-compose.yml:42`)
   - Why: VRL can break across releases. This is a precaution, not a known bad version.
-  - Check: bump it, then `docker exec vector vector test /etc/vector/vector.yaml`. Last checked 2026-11-24: the pin (0.62.0) is the latest release.
+  - Check: bump it, then `docker exec vector vector test /etc/vector/vector.yaml`. Last checked 2026-12-08: bumped to 0.63.0 (latest), all 18 `vector test` cases pass.
 - **`_MACHINE_ID` left out of the journald stream fields** (`roles/configure_docker_victoriametrics/files/docker-compose.yml:24`)
   - Why: Proxmox doesn't regenerate `/etc/machine-id` when a container is cloned, so cloned CTs share it.
   - Check: compare `cat /etc/machine-id` across the LXC hosts. If every value is unique, the field could go back in. Last checked 2026-11-24: all 15 reachable hosts unique, but the next clone would reintroduce a dupe, so it stays out.
@@ -77,7 +77,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 - **Toshy installer fed `y` on stdin** (`roles/configure_manjaro_laptop/tasks/02-toshy.yml:36`)
   - Why: `setup_toshy.py` asks about the KWin switcher interactively.
-  - Check: `./setup_toshy.py install --help` at the pinned ref, for a flag that answers it. Last checked 2026-11-24 (pinned v26.08.0 and `main`): `check_kde_app_switcher()` still calls `input()` with no flag. It's skipped once `~/.local/share/kwin/scripts/applicationswitcher` exists.
+  - Check: `./setup_toshy.py install --help` at the pinned ref, for a flag that answers it. Last checked 2026-12-08 (pinned v26.08.0 and latest v26.12.0): `check_kde_app_switcher()` still calls `input()` with no flag. It's skipped once `~/.local/share/kwin/scripts/applicationswitcher` exists.
 - **KDE wallpaper set through a D-Bus JS snippet** (`roles/configure_manjaro_laptop/tasks/04-kde-wallpaper.yml:25`)
   - Why: the colour wallpaper plugin has no CLI equivalent of `plasma-apply-wallpaperimage`.
   - Check: Plasma release notes, or `plasma-apply-wallpaperimage --help`. Last checked 2026-11-24 (plasma-workspace `master`): its only option is `-f/--fill-mode` and it takes an image, so there's still no CLI for the colour plugin.
@@ -206,7 +206,7 @@ Things that work around someone else's bug or limitation. Check each one now and
 
 - **udev rule adds the Plugable USB ID to rtw89_8852bu** (`roles/configure_rtl8852bu_usb_id/files/99-rtl8852bu-plugable.rules`, added 2026-12-02)
   - Why: musicass's Plugable "802.11ax WLAN Adapter" (`2230:2042`, an RTL8852BU) isn't in the driver's ID table, so no `wlan0`.
-  - Check: `grep -i v2230p2042 /lib/modules/$(uname -r)/modules.alias`. Once it matches, drop the role. Last checked 2026-12-02 on 6.18.50+rpt-rpi-v7: no match.
+  - Check: `grep -i v2230p2042 /lib/modules/$(uname -r)/modules.alias`. Once it matches, drop the role. Last checked 2026-12-08 on 6.18.65+rpt-rpi-v7: no match, and `wlan0` only comes up through the rule.
 
 ## create_opnsense_entries
 
