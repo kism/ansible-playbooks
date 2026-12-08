@@ -21,6 +21,8 @@ secret_myuser_password_hash: "{{ lookup('bitwarden.secrets.lookup', '3ab33d3c-23
 secret_notification_email: "{{ lookup('bitwarden.secrets.lookup', '349598d5-69dc-44c6-9558-b22200701c06') }}"
 secret_notification_email_password: "{{ lookup('bitwarden.secrets.lookup', '9bba64c2-4a77-4bcf-8262-b222007038a8') }}"
 
+secret_forgejo_git_token: "{{ lookup('bitwarden.secrets.lookup', '488bc621-20e7-4cad-8316-b51a004d2ccf') }}"
+
 secret_proxmox_password: "{{ lookup('bitwarden.secrets.lookup', '5a4138a6-ff68-4ef8-9a90-b2220071812e') }}"
 
 secret_opnsense_api_key: "{{ lookup('bitwarden.secrets.lookup', 'd81879b8-9cda-4b2a-8fa9-b2220071aa24') }}"

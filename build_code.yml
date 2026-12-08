@@ -18,6 +18,8 @@
     - configure_ffmpeg
     - configure_dev_environment
 
+    - configure_forgejo_git_credentials
+
     # End
     - configure_telegraf
     - configure_journal_upload

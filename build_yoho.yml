@@ -23,6 +23,8 @@
     # - configure_rsync_backup_source
     - configure_qbt_shaper
 
+    - configure_forgejo_git_credentials
+
     # End
     - configure_telegraf
     - configure_journal_upload

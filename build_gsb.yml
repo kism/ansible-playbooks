@@ -11,5 +11,7 @@
     # Onboard Server
     - meta_onboard
 
+    - configure_forgejo_git_credentials
+
     # End
     - configure_journal_upload

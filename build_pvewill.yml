@@ -19,6 +19,8 @@
     - configure_nfs_server
     - configure_nfs_client
 
+    - configure_forgejo_git_credentials
+
     # End
     - configure_telegraf
     - configure_journal_upload

@@ -1,0 +1,23 @@
+---
+# Token is a Forgejo access token with only the write:repository scope, stored in Bitwarden.
+# ponytail: one token shared by every host, per-host tokens via the API if a host needs revoking on its own
+- name: Use the git credential store
+  community.general.git_config:
+    name: credential.helper
+    value: store
+    scope: file
+    file: "{{ '/root' if item == 'root' else '/home/' + item }}/.gitconfig" # ponytail: assumes /home/<user>
+  become: true # partial-become lint wants it next to become_user
+  become_user: "{{ item }}" # so a new .gitconfig is owned by the user
+  loop: "{{ configure_forgejo_git_credentials_users }}"
+
+- name: Put the Forgejo token in git credentials
+  ansible.builtin.lineinfile:
+    path: "{{ '/root' if item == 'root' else '/home/' + item }}/.git-credentials"
+    regexp: "^https://[^@]+@fj\\."
+    line: "https://{{ homelab_my_username }}:{{ secret_forgejo_git_token }}@fj.{{ homelab_domain_external }}"
+    create: true
+    owner: "{{ item }}"
+    mode: "0600"
+  loop: "{{ configure_forgejo_git_credentials_users }}"
+  no_log: true # line contains the token

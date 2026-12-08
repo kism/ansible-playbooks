@@ -1,0 +1,4 @@
+---
+# Users whose ~/.git-credentials get the Forgejo token: root on Proxmox hosts, otherwise my user
+configure_forgejo_git_credentials_users:
+  - "{{ 'root' if inventory_hostname.startswith('pve') else homelab_my_username }}"
