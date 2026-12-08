@@ -1,42 +1,5 @@
 ---
-# Checked on every scanned host after nmap's --top-ports pass, from the firewalld XML in this repo
-# ponytail: static list, the cmdb repo's firewalld-ports skill (written for its instance/config.yml) should update this instead
-configure_docker_ansibleinventorycmdb_extra_ports:
-  - "2222/tcp"
-  - "3000/tcp"
-  - "3689/tcp"
-  - "4533/tcp"
-  - "5000/tcp"
-  - "5055/tcp"
-  - "5100/tcp"
-  - "5357/tcp"
-  - "5514/tcp"
-  - "6881/tcp"
-  - "7000/tcp"
-  - "8080/tcp"
-  - "8081/tcp"
-  - "8096/tcp"
-  - "8123/tcp"
-  - "8427/tcp"
-  - "8585/tcp"
-  - "8621/tcp"
-  - "8920/tcp"
-  - "9191/tcp"
-  - "9192/tcp"
-  - "9696/tcp"
-  - "10000/tcp"
-  - "10002/tcp"
-  - "11000/tcp"
-  - "11001/tcp"
-  - "11002/tcp"
-  - "25565/tcp"
-  - "319-320/udp"
-  - "1900/udp"
-  - "3702/udp"
-  - "5353/udp"
-  - "6000-6009/udp"
-  - "6881/udp"
-  - "7359/udp"
-  - "8621/udp"
-  - "34197/udp"
-  - "41642/udp"
+# Checked on every scanned host after nmap's --top-ports pass: every port the repo's firewalld service XML opens,
+# read on the controller each run, so a new service is picked up with no list to update. See filter_plugins/.
+configure_docker_ansibleinventorycmdb_extra_ports: >-
+  {{ (role_path ~ '/../*/files/firewalld/*.xml') | firewalld_ports }}

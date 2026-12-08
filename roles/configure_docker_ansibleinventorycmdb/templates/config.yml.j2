@@ -18,3 +18,4 @@ network:
   verify_tls: true
   subnet: "{{ target_host_subnet }}"
   extra_ports: {{ configure_docker_ansibleinventorycmdb_extra_ports | to_json }}
+  ipv6_interface: eth0
