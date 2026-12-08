@@ -25,3 +25,4 @@ oidc:
   issuer: "{{ secret_headplane_oidc_issuer }}"
   client_id: "{{ secret_headplane_oidc_client_id }}"
   client_secret: "{{ secret_headplane_oidc_client_secret }}"
+  disable_api_key_login: true # the admin page is public, OIDC is the only way in
