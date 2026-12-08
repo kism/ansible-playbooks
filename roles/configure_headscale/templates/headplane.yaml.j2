@@ -9,7 +9,8 @@ server:
   data_path: "/var/lib/headplane"
 
 headscale:
-  url: "http://headscale:8080"
+  url: "http://headscale:8080" # API calls, container to container
+  public_url: "https://hs.{{ homelab_domain_external }}" # what the web UI shows
   config_strict: true
   config_path: "/etc/headscale/config.yaml"
   api_key: "{{ secret_headplane_headscale_api_key }}"
