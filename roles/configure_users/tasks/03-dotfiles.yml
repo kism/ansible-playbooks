@@ -10,26 +10,17 @@
   run_once: true
   check_mode: false # controller-side temp files only, the remote copy below needs them in check mode too
   block:
+    # Per-run dir, a fixed path got deleted under a build running in parallel
+    - name: Create temp folder on local machine to download dotfiles to
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: .dotfiles
+      register: configure_users_dotfiles_tempfile
+      changed_when: false # This is not happening on the remote
+
     - name: Set fact for dotfile download location
       ansible.builtin.set_fact:
-        configure_users_dotfiles_temp_dir: /tmp/{{ lookup('ansible.builtin.env', 'USER') }}/ansible/dotfiles
-      changed_when: false # This is not happening on the remote
-
-    - name: Remove configure_users_dotfiles_temp_dir folders if exists
-      ansible.builtin.file:
-        path: "{{ item }}"
-        state: absent
-      changed_when: false # This is not happening on the remote
-      loop:
-        - "{{ configure_users_dotfiles_temp_dir }}"
-        - "{{ configure_users_dotfiles_temp_dir }}-root"
-
-    - name: Create folder on local machine to download dotfiles to
-      ansible.builtin.file:
-        path: "{{ configure_users_dotfiles_temp_dir }}"
-        state: directory
-        mode: "0700"
-      changed_when: false # This is not happening on the remote
+        configure_users_dotfiles_temp_dir: "{{ configure_users_dotfiles_tempfile.path }}"
 
     - name: Create folders for dotfiles structure
       ansible.builtin.file:
@@ -81,6 +72,19 @@
   loop:
     - kism
     - root
+
+- name: Remove local dotfiles temp folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  delegate_to: localhost
+  become: false
+  run_once: true
+  check_mode: false # controller-side temp files only
+  changed_when: false # This is not happening on the remote
+  loop:
+    - "{{ configure_users_dotfiles_temp_dir }}"
+    - "{{ configure_users_dotfiles_temp_dir }}-root"
 
 # ponytail: "zinit" only appears in the dotfiles .zshrc (stow symlink or setup_simple.sh copy), change the marker if that stops being true
 - name: Check if my dotfiles manage .zshrc

@@ -1,5 +1,7 @@
 ---
 # Checked on every scanned host after nmap's --top-ports pass: every port the repo's firewalld service XML opens,
 # read on the controller each run, so a new service is picked up with no list to update. See filter_plugins/.
+# Plus the Proxmox web UI: PVE has no firewalld, its rules live in /etc/pve/firewall (made in the UI, not in this repo).
+# ponytail: static PVE port, parse /etc/pve/firewall/*.fw if that firewall gets managed from here
 configure_docker_ansibleinventorycmdb_extra_ports: >-
-  {{ (role_path ~ '/../*/files/firewalld/*.xml') | firewalld_ports }}
+  {{ (role_path ~ '/../*/files/firewalld/*.xml') | firewalld_ports + ['8006/tcp'] }}
