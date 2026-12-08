@@ -1,0 +1,18 @@
+---
+services:
+  ansibleinventorycmdb:
+    # ponytail: built by hand on vic until the cmdb repo's Build workflow pushes to ghcr, then swap these
+    # and drop pull_policy so maintenance_update_packages pulls updates
+    # image: ghcr.io/kism/ansible-inventory-cmdb:latest
+    image: ansibleinventorycmdb:latest
+    pull_policy: never # local only, compose pull skips it instead of failing on docker.io
+    container_name: ansibleinventorycmdb
+    restart: unless-stopped
+    # The network view's nmap matches hosts on MAC, bridge networking would hide the LAN's MACs
+    network_mode: host
+    cap_add: [NET_RAW, NET_ADMIN] # nmap's raw sockets, the image runs as root
+    environment:
+      AIC_HOST: "0.0.0.0"
+    volumes:
+      - "./instance:/app/instance" # config.yml plus the app's network.json and caches
+      - "/etc/localtime:/etc/localtime:ro"

@@ -1,0 +1,5 @@
+---
+configure_opnsense_unbound_dot: [] # [{target, verify}], DNS-over-TLS upstreams on 853
+configure_opnsense_unbound_forwards: [] # [{domain, target}], per-domain plain DNS forwards
+configure_opnsense_syslog_target: "vic.{{ homelab_domain_internal }}" # vector, see roles/configure_docker_victoriametrics/files/vector.yaml
+configure_opnsense_aliases: [] # [{name, type, content (list), description, categories (list), interface (optional)}]

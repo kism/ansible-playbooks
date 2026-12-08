@@ -1,10 +1,13 @@
 ---
-opnsense_firewall: "opnsense.{{ homelab_domain_external }}"
+opnsense_firewall: "ringo.{{ homelab_domain_external }}"
 homelab_domain_external: kierangee.au
 homelab_domain_internal: kg.lan
 homelab_domain_dhcp: ira.mil.ie # Kea domain_name, unbound registers DHCP leases under it (not static reservations)
 target_host_subnet: 10.42.0.0/24
 homelab_router_ip: 10.42.0.1
+homelab_my_username: kism
+github_username: kism
+ssh_keys_url: https://github.com/{{ github_username }}.keys
 # Installed package names, for guards that skip a package task when it would be a no-op (~4s per dnf/apt call).
 # Empty when package facts weren't gathered, so the task then just runs.
 homelab_installed_packages: "{{ ansible_facts['packages'] | default({}) | list }}"
@@ -22,6 +25,8 @@ secret_proxmox_password: "{{ lookup('bitwarden.secrets.lookup', '5a4138a6-ff68-4
 
 secret_opnsense_api_key: "{{ lookup('bitwarden.secrets.lookup', 'd81879b8-9cda-4b2a-8fa9-b2220071aa24') }}"
 secret_opnsense_api_secret: "{{ lookup('bitwarden.secrets.lookup', 'ef7aac02-4e5d-48b1-877a-b2220071c304') }}"
+secret_opnsense_unbound_friend_forwards: "{{ lookup('bitwarden.secrets.lookup', '84b7d3d7-c726-4497-8136-b51a000b5b94') }}" # JSON list of {domain, target}
+secret_opnsense_friend_aliases: "{{ lookup('bitwarden.secrets.lookup', 'f18ff433-baab-48ee-95ee-b51a001dba80') }}"
 
 secret_victorialogs_journal_password: "{{ lookup('bitwarden.secrets.lookup', 'ee4d941b-9c15-46ce-acea-b50b0079d1b6') }}"
 secret_vector_docker_password: "{{ lookup('bitwarden.secrets.lookup', '5bb54e78-b48d-41d0-bad5-b514001bee30') }}"

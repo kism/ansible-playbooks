@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>ansibleinventorycmdb</short>
+  <description>Ansible inventory CMDB web UI (behind rproxy).</description>
+  <port protocol="tcp" port="5100"/>
+</service>

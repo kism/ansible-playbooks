@@ -17,9 +17,14 @@ configure_telegraf_sites:
     match: "{{ homelab_domain_external }} home"
   - host: "auth.{{ homelab_domain_external }}"
     match: Allowlist App
+  - host: "cmdb-lan.{{ homelab_domain_external }}"
+    path: /health
+    match: version
   - host: "fj.{{ homelab_domain_external }}"
     path: /api/healthz
     match: pass
+  - host: "fjdash.{{ homelab_domain_external }}"
+    match: app.css
   - host: "grafana.{{ homelab_domain_external }}"
     match: Grafana
   - host: "homeassistant.{{ homelab_domain_external }}"
@@ -35,7 +40,7 @@ configure_telegraf_sites:
     match: qBittorrent
   - host: "nodered.{{ homelab_domain_external }}"
     status: 401 # Node-RED's own login, proves the proxy reaches it
-  - host: "opnsense.{{ homelab_domain_external }}"
+  - host: "ringo.{{ homelab_domain_external }}"
     match: OPNsense
   - host: "qbt.{{ homelab_domain_external }}"
     match: qBittorrent

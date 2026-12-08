@@ -1,0 +1,31 @@
+---
+# Both modules post every field, options left out are sent at the module's default (which match what's set today).
+# Reservations are per host, see roles/create_opnsense_entries/tasks/1-dhcp.yml
+- name: Set Kea DHCPv4 general settings
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.dhcp_general:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    interfaces: [lan]
+    lifetime: 3600
+  notify: Reload kea config
+
+- name: Set Kea DHCPv4 LAN subnet
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.dhcp_subnet:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    subnet: "{{ target_host_subnet }}"
+    pools: [10.42.0.100 - 10.42.0.245] # spaced like the UI stores it, else it never matches
+    gateway: ["{{ homelab_router_ip }}"]
+    dns: ["{{ homelab_router_ip }}"]
+    ntp_servers: ["{{ homelab_router_ip }}"]
+    domain: "{{ homelab_domain_dhcp }}"
+    domain_search: ["{{ homelab_domain_internal }}", "{{ homelab_domain_dhcp }}"]
+  notify: Reload kea config

@@ -1,0 +1,39 @@
+---
+# Same keys as configure_users puts on every other host, OPNsense has no shell access for ansible so it goes via the API.
+# Not oxlorg.opnsense.user: it sends every unset field as blank (groups, shell, email), which would strip the admin group
+# (OPNsense refuses: "can not lock itself out"). raw only posts authorizedkeys, the rest of the user is left alone.
+- name: Set OPNsense authorized keys for {{ homelab_my_username }}
+  delegate_to: localhost
+  become: false
+  run_once: true
+  vars:
+    configure_opnsense_users_uuid: "{{ (configure_opnsense_users_search.response.rows | selectattr('name', '==', homelab_my_username) | first).uuid }}"
+    configure_opnsense_users_keys: "{{ lookup('ansible.builtin.url', ssh_keys_url, split_lines=False) | trim }}"
+  block:
+    - name: Find the OPNsense user
+      oxlorg.opnsense.raw:
+        firewall: "{{ opnsense_firewall }}"
+        api_key: "{{ secret_opnsense_api_key }}"
+        api_secret: "{{ secret_opnsense_api_secret }}"
+        url: auth/user/search
+      register: configure_opnsense_users_search
+
+    - name: Get the OPNsense user
+      oxlorg.opnsense.raw:
+        firewall: "{{ opnsense_firewall }}"
+        api_key: "{{ secret_opnsense_api_key }}"
+        api_secret: "{{ secret_opnsense_api_secret }}"
+        url: "auth/user/get/{{ configure_opnsense_users_uuid }}"
+      register: configure_opnsense_users_user
+
+    - name: Set the authorized keys
+      when: configure_opnsense_users_user.response.user.authorizedkeys | trim != configure_opnsense_users_keys
+      oxlorg.opnsense.raw:
+        firewall: "{{ opnsense_firewall }}"
+        api_key: "{{ secret_opnsense_api_key }}"
+        api_secret: "{{ secret_opnsense_api_secret }}"
+        url: "auth/user/set/{{ configure_opnsense_users_uuid }}"
+        action: post
+        data:
+          user:
+            authorizedkeys: "{{ configure_opnsense_users_keys }}"

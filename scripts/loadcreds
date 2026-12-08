@@ -7,7 +7,8 @@ function echo_stderr() { # This is to avoid the output being captured by eval
 echo_stderr "Use this with: \$(./scripts/loadcreds)"
 if [ -z "$BWS_ACCESS_TOKEN" ]; then
     echo_stderr -n "BWS_ACCESS_TOKEN: "
-    read -r BWS_ACCESS_TOKEN
+    read -rs BWS_ACCESS_TOKEN
+    echo_stderr
     BWS_ACCESS_TOKEN=${BWS_ACCESS_TOKEN//[[:space:]]/}
 else
     echo_stderr "Environment variable is already set, not prompting"

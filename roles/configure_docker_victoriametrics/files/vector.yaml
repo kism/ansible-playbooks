@@ -192,7 +192,7 @@ tests:
           procid: 58508
           facility: cron
           severity: info
-          hostname: opnsense.kg.lan
+          hostname: ringo.kg.lan
           message: "(root) CMD (/usr/local/sbin/ping_hosts.sh)"
     outputs:
       - extract_from: split._unmatched

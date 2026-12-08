@@ -1,0 +1,42 @@
+---
+configure_opnsense_unbound_dot:
+  - { target: 8.8.8.8, verify: dns.google.com }
+  - { target: 8.8.4.4, verify: dns.google.com }
+  - { target: 1.1.1.1, verify: cloudflare-dns.com }
+  - { target: 1.0.0.1, verify: cloudflare-dns.com }
+
+# VPN Party friends' internal zones (reached over Tailscale) live in secret_opnsense_unbound_friend_forwards
+configure_opnsense_unbound_forwards: "{{ secret_opnsense_unbound_friend_forwards | from_json + _ringo_forwards }}"
+_ringo_forwards:
+  # Telstra VoWiFi ePDG lookups must hit Telstra's resolver, a forward zone covers every subdomain
+  - { domain: 3gppnetwork.org, target: 211.29.132.12 }
+
+# VPN Party friends' LANs (net_brock, net_shuppy) live in secret_opnsense_friend_aliases
+configure_opnsense_aliases: "{{ secret_opnsense_friend_aliases | from_json + _ringo_aliases }}"
+_ringo_aliases:
+  - { name: svc_http_https, type: port, content: [80, 443], description: http & https }
+  - { name: svc_acestream, type: port, content: [8621], description: Acestream }
+  - { name: svc_tailscale, type: port, content: [41641], description: Tailscale UDP }
+  - { name: svc_tailscale_2, type: port, content: [41642], description: Tailscale UDP }
+  - { name: svc_minecraft, type: port, content: [25565], description: Minecraft }
+  - { name: svc_bittorrent, type: port, content: [6881], description: Bittorrent }
+  - { name: svc_grp_vpn_party_router, type: port, content: [53, 22], description: VPN Party to Router }
+  - { name: svc_grp_vpn_party_kg_lan, type: port, content: [80, 443, 22, 445, 139], description: VPN Party to Homelab }
+  - name: net_tailscale
+    type: network
+    content: [10.169.0.0/23, "fd00:05ea:f00d::/48"]
+    description: Tailscale Network
+    categories: [Tailscale]
+  - name: net_private
+    type: network
+    content: [__lan_network, "fc00::/7", "fe80::/10", 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+    description: Any private network
+    categories: [Internal]
+  # Not in the inventory, so create_opnsense_entries doesn't make these
+  - { name: host_starstarstar_mac, type: mac, content: ["04:e4:b6:4e:72:c8"], description: Samsung TV, categories: [Internal] }
+  - name: host_kmbp_v6
+    type: dynipv6host
+    interface: lan
+    content: ["::47d:1e41:cd56:b706", "::4530:a4cc:aa63:2f5f"] # macOS privacy interface IDs
+    description: "Kieran's MacBook Pro M4"
+    categories: [Internal]

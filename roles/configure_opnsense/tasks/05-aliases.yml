@@ -1,0 +1,45 @@
+---
+# Non-host aliases (services, networks), the per-host ones come from roles/create_opnsense_entries/tasks/3-alias.yml.
+# Matched by name; only name, type, content and description are sent, so categories set elsewhere are kept.
+- name: Set firewall aliases
+  no_log: true # friends' networks come from a secret
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.alias:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    name: "{{ item.name }}"
+    type: "{{ item.type }}"
+    content: "{{ item.content | map('string') | list }}" # the API compares strings, ports as ints would never match
+    interface: "{{ item.interface | default(omit) }}"
+    description: "{{ item.description }}"
+  loop: "{{ configure_opnsense_aliases }}"
+  notify: Reload alias config
+
+- name: Look up the firewall categories
+  ansible.builtin.include_role:
+    name: create_opnsense_entries
+    tasks_from: 3-alias-categories
+    apply:
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+- name: Tag aliases with Ansible and their categories
+  ansible.builtin.include_role:
+    name: create_opnsense_entries
+    tasks_from: 3-alias-tag
+    apply:
+      delegate_to: localhost
+      become: false
+      run_once: true
+  loop: "{{ configure_opnsense_aliases }}"
+  loop_control:
+    loop_var: configure_opnsense_alias
+    label: "{{ configure_opnsense_alias.name }}"
+  vars:
+    create_opnsense_entries_tag:
+      alias: "{{ configure_opnsense_alias.name }}"
+      categories: "{{ ['Ansible'] + configure_opnsense_alias.categories | default([]) }}"

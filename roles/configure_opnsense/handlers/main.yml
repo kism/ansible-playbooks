@@ -1,0 +1,31 @@
+---
+# The oxlorg modules default to reload: false, changes are saved but not applied until these run
+- name: Reload unbound config
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.reload:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    target: unbound
+
+- name: Reload kea config
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.reload:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    target: kea
+
+- name: Reload alias config
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.reload:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    target: alias

@@ -1,0 +1,46 @@
+---
+# Options left out are sent at the module's default (it posts every field), the defaults match what's set today
+- name: Set unbound general settings
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.unbound_general:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    interfaces: [opt5, lan, opt4] # modem mgmt, LAN, tailscale
+    dnssec: true
+    register_dhcp_leases: true
+    dhcp_domain: "{{ homelab_domain_dhcp }}"
+  notify: Reload unbound config
+
+- name: Set unbound DNS-over-TLS upstreams
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.unbound_dot:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    target: "{{ item.target }}"
+    verify: "{{ item.verify }}"
+    port: 853
+  loop: "{{ configure_opnsense_unbound_dot }}"
+  loop_control:
+    label: "{{ item.target }}"
+  notify: Reload unbound config
+
+- name: Set unbound domain forwards
+  no_log: true # friends' domains and IPs come from a secret
+  delegate_to: localhost
+  become: false
+  run_once: true
+  oxlorg.opnsense.unbound_forward:
+    firewall: "{{ opnsense_firewall }}"
+    api_key: "{{ secret_opnsense_api_key }}"
+    api_secret: "{{ secret_opnsense_api_secret }}"
+    domain: "{{ item.domain }}"
+    target: "{{ item.target }}"
+    description: Ansible
+  loop: "{{ configure_opnsense_unbound_forwards }}"
+  notify: Reload unbound config

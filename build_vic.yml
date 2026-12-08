@@ -16,7 +16,7 @@
     # # Purpose specific
     - configure_docker
     - configure_docker_victoriametrics
-    - configure_opnsense_syslog
+    - configure_docker_ansibleinventorycmdb
 
     # # End
     - configure_telegraf

@@ -1,0 +1,65 @@
+---
+- name: Create ansibleinventorycmdb directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700" # instance/ holds the OPNsense API key
+  loop:
+    - /opt/ansibleinventorycmdb
+    - /opt/ansibleinventorycmdb/instance
+
+- name: Template ansibleinventorycmdb docker compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/ansibleinventorycmdb/docker-compose.yml
+    mode: "0644"
+  notify: Restart ansibleinventorycmdb
+
+- name: Template ansibleinventorycmdb config
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: /opt/ansibleinventorycmdb/instance/config.yml
+    mode: "0600"
+  no_log: true # OPNsense API key and secret
+  notify: Restart ansibleinventorycmdb
+
+# ponytail: off while the image is local only, `pull --policy missing` overrides the compose file's pull_policy: never
+# and tries docker.io. Restore with the ghcr image (see docker-compose.yml.j2). maintenance's plain pull skips it fine.
+# - name: Pull images for docker-compose ansibleinventorycmdb
+#   community.docker.docker_compose_v2_pull:
+#     project_src: /opt/ansibleinventorycmdb
+#     policy: missing # always shows every image as pulled in check mode, maintenance_update_packages does updates
+
+- name: Copy systemd service file for ansibleinventorycmdb
+  ansible.builtin.copy:
+    src: ansibleinventorycmdb.service
+    dest: /etc/systemd/system/ansibleinventorycmdb.service
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Flush handlers so systemd sees ansibleinventorycmdb
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start ansibleinventorycmdb service
+  ansible.builtin.systemd_service:
+    name: ansibleinventorycmdb
+    enabled: true
+    state: started
+
+- name: Copy firewalld service files for ansibleinventorycmdb
+  ansible.builtin.copy:
+    src: firewalld/
+    dest: /etc/firewalld/services/
+    mode: "0644"
+  notify: Reload firewalld
+
+- name: Flush handlers so firewalld knows the ansibleinventorycmdb service
+  ansible.builtin.meta: flush_handlers
+
+- name: Allow ansibleinventorycmdb through firewall
+  ansible.posix.firewalld:
+    service: ansibleinventorycmdb
+    zone: public
+    permanent: true
+    state: enabled
+  notify: Reload firewalld

@@ -121,9 +121,12 @@ Things that work around someone else's bug or limitation. Check each one now and
   - Why (inferred): the `.run` installer doesn't install a systemd unit for it.
   - Check: `systemctl cat nvidia-persistenced` straight after a fresh install. Last checked 2026-11-24: the unit was `failed` on pvematt since the 2026-11-08 boot, but only because no nvidia module existed for that kernel. The role passed `--dkms` without installing `dkms`, so the build only covered the running kernel. Fixed by installing `dkms` and `proxmox-default-headers`.
 
-## configure_opnsense_syslog
+## configure_opnsense
 
-- **`reload: true` on the syslog module** (`roles/configure_opnsense_syslog/tasks/main.yml:24`)
+- **Authorized keys via `raw` instead of `oxlorg.opnsense.user`** (`roles/configure_opnsense/tasks/01-users.yml:5`)
+  - Why: the user module posts every unset option as blank (groups, shell, email, description), so updating only the keys would strip the admin group; OPNsense refuses with "can not lock itself out".
+  - Check: the collection's user module only sending the fields it was given. Last checked 2026-12-08.
+- **`reload: true` on the syslog module** (`roles/configure_opnsense/tasks/02-syslog.yml:18`)
   - Why: `oxlorg.opnsense.syslog` defaults `reload` to false, which saves the destination but never applies it to syslog-ng.
   - Check: the collection's changelog for a default change.
 

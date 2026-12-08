@@ -1,12 +1,12 @@
 ---
 # LAN clients get the vhosts straight from unbound instead of hairpin NAT, so rproxy (and fail2ban) sees their real IPs.
-# A only, rproxy's IPv6 prefix comes from the ISP. opnsense is skipped, that name points at the firewall itself (the API uses it).
+# A only, rproxy's IPv6 prefix comes from the ISP. ringo (OPNsense) is skipped, that name points at the firewall itself (the API uses it).
 # Fixed description, a dated one would change every day and show as drift.
 # ponytail: create only, a removed vhost leaves its override behind, delete those in OPNsense by hand
 - name: Ensure each vhost has an unbound override to rproxy
   delegate_to: localhost
   become: false
-  loop: "{{ configure_reverse_proxy_subdomains | reject('equalto', 'opnsense') | list }}"
+  loop: "{{ configure_reverse_proxy_subdomains | reject('equalto', 'ringo') | list }}"
   oxlorg.opnsense.unbound_host:
     firewall: "{{ opnsense_firewall }}"
     api_key: "{{ secret_opnsense_api_key }}"

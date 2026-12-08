@@ -7,10 +7,7 @@ proxmox_ct_disk: "local-lvm:20"
 proxmox_ct_memory: 1024
 proxmox_ct_cores: 1
 proxmox_ct_unprivileged: true
-github_username: kism
-ssh_keys_url: https://github.com/{{ github_username }}.keys
 user_data_url: https://autist.network/userdata-kism
-homelab_my_username: kism
 homelab_admin_group: kgadmins
 # A user with hosts: is only created on those hosts and removed everywhere else, without hosts: it goes everywhere
 homelab_users:

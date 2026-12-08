@@ -1,0 +1,7 @@
+---
+# OPNsense router
+- name: Setup ringo (OPNsense router)
+  hosts: ringo
+  gather_facts: false
+  roles:
+    - configure_opnsense

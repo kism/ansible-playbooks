@@ -1,0 +1,24 @@
+---
+# OPNsense has no ansible on the box, every task talks to the API from localhost
+- name: Resolve the OPNsense secrets once
+  no_log: true
+  ansible.builtin.set_fact: # noqa: var-naming[no-role-prefix] same name on purpose, the fact overrides the inventory lookup (~0.8s per Bitwarden call, loops redo it per item)
+    secret_opnsense_api_key: "{{ secret_opnsense_api_key }}"
+    secret_opnsense_api_secret: "{{ secret_opnsense_api_secret }}"
+    secret_opnsense_unbound_friend_forwards: "{{ secret_opnsense_unbound_friend_forwards }}"
+    secret_opnsense_friend_aliases: "{{ secret_opnsense_friend_aliases }}"
+
+- name: Users
+  ansible.builtin.import_tasks: 01-users.yml
+
+- name: Syslog
+  ansible.builtin.import_tasks: 02-syslog.yml
+
+- name: Unbound
+  ansible.builtin.import_tasks: 03-unbound.yml
+
+- name: DHCP
+  ansible.builtin.import_tasks: 04-dhcp.yml
+
+- name: Aliases
+  ansible.builtin.import_tasks: 05-aliases.yml

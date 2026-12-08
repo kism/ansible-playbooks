@@ -4,6 +4,7 @@
 Usage: sudo nginx_exposure            # parse the live config via `nginx -T`
        nginx_exposure site.conf ...      # parse files instead (e.g. the repo copies)
 
+allow/deny  = `allow ...; deny all;` (e.g. LAN only)
 allowlist = `include /etc/nginx/ipallowlist.conf` (written by allowlistapp)
 geofence  = `auth_request /_geoip` ($geoip_allowed, from maxmind_geoip_nginx)
 With `satisfy any` either one lets a client in, otherwise both are required.
@@ -89,6 +90,8 @@ def parse(text):
                 access = "allowlist"
             elif geo:
                 access = "geofence"
+            elif "deny all" in directives:
+                access = "allow/deny list"
             else:
                 access = "OPEN"
             yield os.path.basename(server.file), names, loc.head[len("location"):].strip(), access
