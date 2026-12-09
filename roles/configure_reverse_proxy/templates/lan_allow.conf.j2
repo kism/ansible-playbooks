@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+# LAN only, include inside a location. LAN clients get rproxy's A record from unbound so nginx sees their real 10.42.0.x address.
+# AAAA isn't overridden, so LAN clients on IPv6 arrive from the LAN /64.
+allow 10.42.0.0/24;
+{% if configure_reverse_proxy_lan_v6_prefix %}
+allow {{ configure_reverse_proxy_lan_v6_prefix }};
+{% endif %}
+allow 10.169.0.0/23; # Tailnet, ringo routes it without SNAT
+deny all;

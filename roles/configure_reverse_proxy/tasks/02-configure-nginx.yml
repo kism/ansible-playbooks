@@ -15,6 +15,24 @@
   notify:
     - Reload reverse proxy nginx
 
+# The on-link RA route is the LAN /64, the ISP prefix is dynamic so a change shows as drift in scripts/plan
+- name: Get the LAN IPv6 prefix
+  ansible.builtin.command:
+    argv: [ip, -6, route, show, proto, ra]
+  check_mode: false # Read only lookup
+  changed_when: false # Read only lookup
+  register: configure_reverse_proxy_v6_routes
+
+- name: Template LAN allow list
+  ansible.builtin.template:
+    src: lan_allow.conf.j2
+    dest: /etc/nginx/lan_allow.conf
+    mode: "0644"
+  vars:
+    configure_reverse_proxy_lan_v6_prefix: "{{ configure_reverse_proxy_v6_routes.stdout | regex_search('^[23][0-9a-f:]+/[0-9]+(?= dev )', multiline=True) | default('', true) }}"
+  notify:
+    - Reload reverse proxy nginx
+
 - name: Include tasks for sites-enabled
   ansible.builtin.include_tasks: 02a-configure-nginx-sites.yml
 

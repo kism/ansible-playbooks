@@ -4,7 +4,8 @@
 Usage: sudo nginx_exposure            # parse the live config via `nginx -T`
        nginx_exposure site.conf ...      # parse files instead (e.g. the repo copies)
 
-allow/deny  = `allow ...; deny all;` (e.g. LAN only)
+allow/deny  = `allow ...; deny all;`
+LAN only  = `include /etc/nginx/lan_allow.conf` (templated by configure_reverse_proxy)
 allowlist = `include /etc/nginx/ipallowlist.conf` (written by allowlistapp)
 geofence  = `auth_request /_geoip` ($geoip_allowed, from maxmind_geoip_nginx)
 With `satisfy any` either one lets a client in, otherwise both are required.
@@ -18,6 +19,7 @@ from dataclasses import dataclass, field
 
 ALLOWLIST = "include /etc/nginx/ipallowlist.conf"
 GEOFENCE = "auth_request /_geoip"
+LAN = "include /etc/nginx/lan_allow.conf"
 
 
 @dataclass
@@ -90,6 +92,8 @@ def parse(text):
                 access = "allowlist"
             elif geo:
                 access = "geofence"
+            elif LAN in directives:
+                access = "LAN only"
             elif "deny all" in directives:
                 access = "allow/deny list"
             else:
