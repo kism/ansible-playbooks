@@ -63,3 +63,12 @@
     dest: /etc/systemd/system/btrfs-scrub.service.d/no-abort.conf
     mode: "0644"
   notify: Reload systemd
+
+- name: Include configure_uv for tmuxp
+  ansible.builtin.include_role:
+    name: configure_uv
+
+- name: Install tmuxp for root
+  ansible.builtin.command:
+    argv: [/usr/local/bin/uv, tool, install, tmuxp]
+    creates: /root/.local/bin/tmuxp

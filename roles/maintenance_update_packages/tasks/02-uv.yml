@@ -22,9 +22,12 @@
 
     - name: Upgrade uv tools
       become: true # ansible-lint partial-become, needs become next to become_user
-      become_user: "{{ homelab_my_username }}"
+      become_user: "{{ item }}"
       ansible.builtin.command:
         argv: ["{{ maintenance_update_packages_uv_bin }}", "tool", "upgrade", "--all"]
       register: maintenance_update_packages_uv_tools
       changed_when: "'Updated ' in maintenance_update_packages_uv_tools.stderr or 'Modified ' in maintenance_update_packages_uv_tools.stderr" # uv reports upgrades on stderr
       ignore_errors: true # One broken tool (e.g. a local source path that's gone) fails the command, but the rest still upgrade, don't stop patching
+      loop:
+        - "{{ homelab_my_username }}"
+        - root # configure_disks installs tmuxp for root on btrfs hosts
