@@ -4,8 +4,10 @@
 # Scrubs every btrfs mount and exits 1 if any had errors.
 # ponytail: a filesystem mounted twice (subvol mounts) gets scrubbed twice, dedupe by UUID if that ever happens
 
-# A <3>/<4> line prefix sets the journal priority (systemd SyslogLevelPrefix), so ERROR/WARNING lines get a level
-exec > >(sed -u -e '/ERROR/s/^/<3>/' -e '/WARNING/s/^/<4>/') 2>&1
+# A <3>/<4> line prefix sets the journal priority (systemd SyslogLevelPrefix), so ERROR/WARNING lines get a level.
+# btrfs's own "Error summary: read=.. csum=.." and nonzero "Uncorrectable:" lines are errors too
+exec > >(sed -u -e '/ERROR/s/^/<3>/' -e '/WARNING/s/^/<4>/' \
+    -e '/Error summary:/{/no errors found/!s/^/<3>/}' -e '/Uncorrectable: *[1-9]/s/^/<3>/') 2>&1
 
 rc=0
 for mount in $(findmnt -t btrfs -nro TARGET); do
