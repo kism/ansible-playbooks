@@ -201,6 +201,9 @@ Things that work around someone else's bug or limitation. Check each one now and
 - **`startup_error_behavior = "retry"` on the docker input** (`roles/configure_telegraf/templates/telegraf.d/20-docker.conf:6`)
   - Why: by default one input failing to start (docker down) kills the whole agent.
   - Check: telegraf changing that default. Last checked 2026-11-24 (v1.40.4 `models/running_input.go`): empty still falls through to `"error"`.
+- **LXC uptime read from `/proc/uptime` with `inputs.file`** (`roles/configure_telegraf/templates/telegraf.d/15-telegraf-common.conf:12`, added 2026-12-10)
+  - Why: gopsutil's LXC check needs `/proc/1/environ` (root-only) or "lxc" in `/proc/self/cgroup` (not there on cgroup v2), so inside a container `system_uptime` reports the PVE host's uptime from `btime` in `/proc/stat`.
+  - Check: on a recently restarted CT, drop the block and compare `system_uptime` with `cat /proc/uptime`. Last checked 2026-12-10 on ent (telegraf 1.40.4): 318s from `/proc/uptime`, 4.5 weeks from telegraf.
 
 ## configure_rtl8852bu_usb_id
 
