@@ -14,6 +14,7 @@ checks=(
     "uv run scripts/audit/audit_site_monitoring.py"
     "uv run scripts/audit/audit_injected_facts.py"
     "uv run scripts/audit/audit_check_mode.py"
+    "uv run scripts/audit/audit_proxmoxvms.py"
     "uv run ansible-lint" # Whole repo and slow, so last
 )
 

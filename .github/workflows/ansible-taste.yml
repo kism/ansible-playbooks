@@ -42,3 +42,7 @@ jobs:
       - name: Check no task always reports changed (scripts/plan drift)
         if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
         run: uv run scripts/audit/audit_check_mode.py
+
+      - name: Check proxmoxvms matches hosts with proxmox_target_node
+        if: ${{ !cancelled() }} # Run even if an earlier check failed, they're independent checks
+        run: uv run scripts/audit/audit_proxmoxvms.py

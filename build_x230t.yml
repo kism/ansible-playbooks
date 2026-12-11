@@ -12,6 +12,7 @@
 
     # Purpose specific
     - configure_concept_laptop_server
+    - configure_forgejo_git_credentials
 
     # End
     - configure_telegraf
