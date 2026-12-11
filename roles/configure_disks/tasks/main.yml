@@ -20,7 +20,7 @@
         path: /srv/{{ item }}
         src: LABEL={{ item }}
         fstype: ext4
-        opts: rw,nofail,relatime
+        opts: rw,nofail,relatime,x-systemd.before=nfs-server.service # nfs-server must not export the empty mountpoint (stale handles)
         state: mounted
       loop: "{{ disks_ext4 }}"
 
@@ -39,7 +39,7 @@
         path: /srv/{{ item.key }}
         src: UUID={{ item.value }}
         fstype: btrfs
-        opts: defaults,nofail,autodefrag
+        opts: defaults,nofail,autodefrag,x-systemd.before=nfs-server.service # nfs-server must not export the empty mountpoint (stale handles)
         state: mounted
       with_dict: "{{ disks_btrfs }}"
 
