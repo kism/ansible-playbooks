@@ -1,0 +1,68 @@
+---
+# Toshy's documented install is a curl | sh bootstrap script, which only asks
+# questions, downloads the source tarball and runs `setup_toshy.py install`.
+# We skip the bootstrap and do the same steps non-interactively, pinned to a ref.
+#
+# setup_toshy.py must run as the normal user (not root), it calls sudo itself
+# for the native package install.
+# https://github.com/RedBearAK/toshy/blob/main/scripts/bootstrap.sh
+
+# Source and marker are per ref, so bumping configure_toshy_ref reruns the installer (it upgrades in place)
+- name: Create toshy source directory
+  ansible.builtin.file:
+    path: "{{ configure_toshy_src }}"
+    state: directory
+    mode: "0755"
+  become: false
+
+- name: Unpack toshy source
+  ansible.builtin.unarchive:
+    src: "https://codeload.github.com/RedBearAK/toshy/tar.gz/{{ configure_toshy_ref }}"
+    dest: "{{ configure_toshy_src }}"
+    remote_src: true
+    extra_opts:
+      - --strip-components=1
+    creates: "{{ configure_toshy_src }}/setup_toshy.py"
+  become: false
+
+# The installer writes these as root (sudo tee/cp) and reads them back as the user. Under configure_users'
+# UMASK 077 they'd come out root-only and the installer dies on the read (libinput, running as the user in the
+# compositor, couldn't read the quirks either). tee and cp keep an existing file's mode, so make them readable first.
+- name: Create toshy's libinput quirks directory
+  ansible.builtin.file:
+    path: /etc/libinput
+    state: directory
+    mode: "0755"
+
+- name: Pre-create toshy's root files readable
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: touch
+    mode: "0644"
+    modification_time: preserve
+    access_time: preserve
+  loop:
+    - /etc/udev/rules.d/70-toshy-keymapper-input.rules
+    - /etc/modules-load.d/uinput.conf
+    - /etc/libinput/local-overrides.quirks
+
+- name: Run toshy installer
+  ansible.builtin.command:
+    argv:
+      - ./setup_toshy.py
+      - install
+      - --skip-update-check  # We assume the laptop is updated
+      - --admin-capable
+      - "yes"
+    # On KDE the installer asks about the macOS-like KWin app switcher, answer yes (no question on GNOME)
+    stdin: "y"
+    chdir: "{{ configure_toshy_src }}"
+    creates: "{{ configure_toshy_src }}/.ansible-installed"
+  become: false
+
+- name: Mark installed toshy ref {{ configure_toshy_ref }}
+  ansible.builtin.copy:
+    content: ""
+    dest: "{{ configure_toshy_src }}/.ansible-installed"
+    mode: "0644"
+  become: false

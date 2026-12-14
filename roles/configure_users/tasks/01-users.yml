@@ -54,6 +54,12 @@
     kism: "{{ secret_myuser_password_hash }}"
     root: "{{ secret_root_password_hash }}"
 
+# Normally made when the host is onboarded, missing on hosts built without that (e.g. kg-tki-ubu)
+- name: Create ansible_svc home for its authorized keys
+  ansible.builtin.user:
+    name: ansible_svc
+    create_home: true
+
 - name: Set authorized keys for {{ homelab_my_username }}
   ansible.posix.authorized_key:
     user: "{{ item }}"

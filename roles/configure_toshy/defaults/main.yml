@@ -1,0 +1,18 @@
+---
+# Toshy git ref (tag, branch or commit SHA) https://github.com/RedBearAK/toshy
+configure_toshy_ref: Toshy_v26.12.0
+
+# GNOME Wayland needs a shell extension to tell Toshy the focused window, see Toshy's README "Requirements".
+# Focused Window D-Bus is the smallest of the three it supports. version_tag is its GNOME 49-51 build (v12):
+# https://extensions.gnome.org/extension-info/?uuid=focused-window-dbus@flexagoon.com&shell_version=50
+configure_toshy_gnome_extension: focused-window-dbus@flexagoon.com
+configure_toshy_gnome_extension_version_tag: 76809
+
+# Run from the desktop session (connection local), so the controller's HOME is the user's
+configure_toshy_src: "{{ lookup('ansible.builtin.env', 'HOME') }}/.cache/toshy-src/{{ configure_toshy_ref }}"
+
+# KDE only (03-05): https://github.com/geodro/kde-fullscreen-spaces (git ref, commit SHA pinned)
+configure_toshy_fullscreen_spaces_ref: 6bd10dfa1a03beef4ffb3ab44ef26ed32cdaa094
+
+# KDE only: solid colour desktop wallpaper
+configure_toshy_wallpaper_colour: "#2b2b2b"

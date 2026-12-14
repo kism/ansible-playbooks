@@ -1,5 +1,6 @@
 ---
 # Run against this machine (localhost), prompting for the sudo password:
+# $(./scripts/loadcreds)  # configure_users sets passwords from bitwarden
 # ansible-playbook build_kg-tki-ubu.yml -i inventory/main.yml --connection local --ask-become-pass
 #
 # -i is still needed: the implicit localhost isn't in the inventory, but it gets group_vars/all.yml from it
@@ -8,25 +9,21 @@
   hosts: localhost
   gather_facts: false
   become: true
+  vars_files:
+    - inventory/group_vars/ansible_main.yml # homelab_users, timezone etc, localhost isn't in the ansible_main group
   vars:
-    timezone: awst # from group_vars/ansible_main.yml, which localhost doesn't get
     ansible_host: kg-tki-ubu # motd header, connection is local so it's not used to connect
     ansible_host_description: Work laptop (unmanaged)
   roles:
     # Preflight
     - maintenance_gather_facts
 
-    # Onboard, meta_onboard minus configure_users: it would move kism from uid 1000 to 1089 (homelab_users)
-    - configure_package_manager
-    - configure_packages
-    - configure_misc
-    - configure_sshd
-    - configure_locale
-    - configure_firewall
-    - configure_motd
+    # Onboard
+    - meta_onboard
 
     # Purpose specific
     - configure_concept_laptop_server
     - configure_tailscale
     - configure_ise_guest_portal
     - configure_dev_environment
+    - configure_toshy

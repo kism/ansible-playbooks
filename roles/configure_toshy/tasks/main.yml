@@ -1,0 +1,39 @@
+---
+# Not XDG_CURRENT_DESKTOP, a run from outside the desktop (ssh, a stray tmux) would miss GNOME and hang the installer
+- name: Check for GNOME Shell
+  ansible.builtin.stat:
+    path: /usr/bin/gnome-shell
+  register: configure_toshy_gnome_shell
+
+- name: Include tasks for the GNOME shell extension
+  ansible.builtin.include_tasks: 01-gnome.yml
+  when: configure_toshy_gnome_shell.stat.exists
+
+- name: Include tasks for installing toshy
+  ansible.builtin.include_tasks: 02-install.yml
+  when: not configure_toshy_gnome_shell.stat.exists or configure_toshy_gnome_ready
+
+- name: ⚠️ Remind to rerun from the GNOME desktop
+  ansible.builtin.debug:
+    msg: >-
+      Toshy not installed: it needs {{ configure_toshy_gnome_extension }} loaded (GNOME Shell only picks up new
+      extensions at login) and has to run from a terminal inside the GNOME desktop, not ssh/Rex.
+      Log in to GNOME (or out and back in), open a terminal there and rerun.
+  when: configure_toshy_gnome_shell.stat.exists and not configure_toshy_gnome_ready
+
+- name: Check for KWin
+  ansible.builtin.stat:
+    path: /usr/bin/kwin_wayland
+  register: configure_toshy_kwin
+
+- name: Include tasks for installing the kde fullscreen spaces kwin script
+  ansible.builtin.include_tasks: 03-kde-fullscreen-spaces.yml
+  when: configure_toshy_kwin.stat.exists
+
+- name: Include tasks for setting the kde wallpaper
+  ansible.builtin.include_tasks: 04-kde-wallpaper.yml
+  when: configure_toshy_kwin.stat.exists
+
+- name: Include tasks for configuring kwin
+  ansible.builtin.include_tasks: 05-kde-kwin.yml
+  when: configure_toshy_kwin.stat.exists

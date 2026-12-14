@@ -1,0 +1,40 @@
+---
+# Toshy's installer stops at a random "type this code" prompt if the extension isn't running yet,
+# so it's installed here first and toshy only installs once GNOME Shell has loaded it (next login).
+
+- name: Create GNOME shell extension directory
+  ansible.builtin.file:
+    path: /usr/share/gnome-shell/extensions/{{ configure_toshy_gnome_extension }}
+    state: directory
+    mode: "0755"
+
+# ponytail: creates means a version_tag bump doesn't replace an installed extension, delete the directory first
+- name: Unpack GNOME shell extension
+  ansible.builtin.unarchive:
+    src: https://extensions.gnome.org/download-extension/{{ configure_toshy_gnome_extension }}.shell-extension.zip?version_tag={{ configure_toshy_gnome_extension_version_tag }}
+    dest: /usr/share/gnome-shell/extensions/{{ configure_toshy_gnome_extension }}
+    remote_src: true
+    creates: /usr/share/gnome-shell/extensions/{{ configure_toshy_gnome_extension }}/metadata.json
+
+# ponytail: sets the whole user list, so any extension enabled by hand gets disabled. Ubuntu's own (dock, appindicators) are enabled by the session mode, not this key
+- name: Enable GNOME shell extension
+  community.general.dconf:
+    key: /org/gnome/shell/enabled-extensions
+    value: "['{{ configure_toshy_gnome_extension }}']"
+  become: false
+
+- name: Check which GNOME shell extensions are running
+  ansible.builtin.command:
+    argv: [gnome-extensions, list, --enabled]
+  register: configure_toshy_gnome_enabled
+  check_mode: false
+  changed_when: false # read only
+  failed_when: false # rc 2 with no GNOME session running (login screen, only ssh/Rex sessions), the reminder in main.yml covers it
+  become: false
+
+# The installer reads the desktop from its env, so it has to run from a terminal inside GNOME, not ssh/Rex
+- name: Check toshy can install from this session
+  ansible.builtin.set_fact:
+    configure_toshy_gnome_ready: >-
+      {{ configure_toshy_gnome_extension in configure_toshy_gnome_enabled.stdout_lines
+         and 'GNOME' in lookup('ansible.builtin.env', 'XDG_CURRENT_DESKTOP') }}

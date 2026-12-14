@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Renumber a login user's uid (and their same-named group's gid) to match the homelab, e.g. kism 1000 -> 1089 on kg-tki-ubu.
+# The user can't have any processes while it runs, so this logs them out. Run it from their own desktop with sudo:
+# it re-launches itself in a root tmux session in its own systemd scope, so it survives the logout.
+#
+# Usage: sudo ./scripts/renumber_user <user> <new uid>
+# Watch it from a text console (Ctrl+Alt+F3, log in, sudo tmux attach -t renumber) or afterwards in the log.
+
+set -euo pipefail
+
+usage="usage: sudo $0 <user> <new uid>"
+user=${1:?$usage}
+new=${2:?$usage}
+log=/var/log/renumber_user.log
+
+fail() {
+    echo "$*" >&2
+    exit 1
+}
+
+[ "$(id -u)" = 0 ] || fail "run as root: $usage"
+[[ $new =~ ^[0-9]+$ ]] || fail "new uid must be a number: $new"
+old=$(id -u "$user") || fail "no such user: $user"
+[ "$old" != "$new" ] || { echo "$user is already uid $new" && exit 0; }
+getent passwd "$new" >/dev/null && fail "uid $new is already taken: $(getent passwd "$new" | cut -d: -f1)"
+# Only renumber the group if it's the usual private group with gid == uid
+old_gid=$(getent group "$user" | cut -d: -f3 || true)
+if [ "$old_gid" = "$old" ]; then
+    getent group "$new" >/dev/null && fail "gid $new is already taken: $(getent group "$new" | cut -d: -f1)"
+fi
+
+if [ -z "${RENUMBER_INNER:-}" ]; then
+    # --scope: its own unit, outside the user's session, so logind's terminate-user doesn't kill it
+    systemd-run --scope --quiet --unit="renumber-user-$user" \
+        tmux new-session -d -s renumber "RENUMBER_INNER=1 $(realpath "$0") $user $new 2>&1 | tee $log"
+    echo "Started in root tmux session 'renumber', $user gets logged out in 15s."
+    echo "Log back in once it's done, see: $log"
+    exit 0
+fi
+
+echo "$(date) renumbering $user uid $old -> $new (group: ${old_gid:-none} $([ "$old_gid" = "$old" ] && echo "-> $new" || echo unchanged))"
+echo "Logging out $user in 15s, Ctrl+C to abort"
+sleep 15
+
+loginctl terminate-user "$user" || true
+for _ in $(seq 30); do
+    pgrep -u "$old" >/dev/null || break
+    sleep 2
+done
+pkill -KILL -u "$old" || true
+sleep 1
+pgrep -u "$old" -a && fail "$user still has processes, nothing changed"
+
+[ "$old_gid" = "$old" ] && groupmod -g "$new" "$user"
+usermod -u "$new" "$user" # also re-owns everything in their home
+
+# Anything else on local disks: installer logs, /var/spool/cron, etc.
+findmnt -rn -t ext4,btrfs,xfs -o TARGET | while read -r mnt; do
+    echo "Re-owning leftovers under $mnt"
+    find "$mnt" -xdev -uid "$old" -exec chown -h "$new" {} +
+    if [ "$old_gid" = "$old" ]; then
+        find "$mnt" -xdev -gid "$old" -exec chgrp -h "$new" {} +
+    fi
+done
+
+echo "$(date) done: $(id "$user")"
+echo "Log back in as $user."

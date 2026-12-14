@@ -73,15 +73,6 @@ Things that work around someone else's bug or limitation. Check each one now and
   - Why: the distros' terminfo doesn't include `xterm-ghostty`, which is the TERM Ghostty sets by default.
   - Check: `infocmp xterm-ghostty` on a fresh target. Last checked 2026-11-24: Debian 13 (ncurses 6.5) and Arch (6.6) ship the entry, but named `ghostty`, not `xterm-ghostty`. OL9 (6.2) and OL10 (6.4) have neither. Still needed while OL hosts exist, or until ncurses adds the `xterm-ghostty` alias.
 
-## configure_manjaro_laptop
-
-- **Toshy installer fed `y` on stdin** (`roles/configure_manjaro_laptop/tasks/02-toshy.yml:36`)
-  - Why: `setup_toshy.py` asks about the KWin switcher interactively.
-  - Check: `./setup_toshy.py install --help` at the pinned ref, for a flag that answers it. Last checked 2026-12-08 (pinned v26.08.0 and latest v26.12.0): `check_kde_app_switcher()` still calls `input()` with no flag. It's skipped once `~/.local/share/kwin/scripts/applicationswitcher` exists.
-- **KDE wallpaper set through a D-Bus JS snippet** (`roles/configure_manjaro_laptop/tasks/04-kde-wallpaper.yml:25`)
-  - Why: the colour wallpaper plugin has no CLI equivalent of `plasma-apply-wallpaperimage`.
-  - Check: Plasma release notes, or `plasma-apply-wallpaperimage --help`. Last checked 2026-11-24 (plasma-workspace `master`): its only option is `-f/--fill-mode` and it takes an image, so there's still no CLI for the colour plugin.
-
 ## configure_mergerfs
 
 - **`KillMode=none` plus a pre-start umount** (`roles/configure_mergerfs/templates/mergerfs.service.j2:7`)
@@ -204,6 +195,21 @@ Things that work around someone else's bug or limitation. Check each one now and
 - **LXC uptime read from `/proc/uptime` with `inputs.file`** (`roles/configure_telegraf/templates/telegraf.d/15-telegraf-common.conf:12`, added 2026-12-10)
   - Why: gopsutil's LXC check needs `/proc/1/environ` (root-only) or "lxc" in `/proc/self/cgroup` (not there on cgroup v2), so inside a container `system_uptime` reports the PVE host's uptime from `btime` in `/proc/stat`.
   - Check: on a recently restarted CT, drop the block and compare `system_uptime` with `cat /proc/uptime`. Last checked 2026-12-10 on ent (telegraf 1.40.4): 318s from `/proc/uptime`, 4.5 weeks from telegraf.
+
+## configure_toshy
+
+- **Toshy installer fed `y` on stdin** (`roles/configure_toshy/tasks/02-install.yml:58`)
+  - Why: `setup_toshy.py` asks about the KWin switcher interactively.
+  - Check: `./setup_toshy.py install --help` at the pinned ref, for a flag that answers it. Last checked 2026-12-14 (pinned v26.12.0): `check_kde_app_switcher()` still calls `input()` with no flag. It's skipped once `~/.local/share/kwin/scripts/applicationswitcher` exists.
+- **GNOME: install the shell extension, then toshy only on a later run** (`roles/configure_toshy/tasks/main.yml:13`)
+  - Why: on GNOME Wayland, if no compatible extension is running, `check_gnome_wayland_exts()` calls `ask_for_attn_on_info()`, a random secret code prompt that can't be pre-answered. GNOME Shell only loads a newly installed extension at login, so the first run installs it and the toshy install waits for a re-login.
+  - Check: `check_gnome_wayland_exts` in `setup_toshy.py` at the pinned ref, for a flag that skips the prompt. Last checked 2026-12-14 (v26.12.0): no flag.
+- **Toshy's root files pre-created `0644`** (`roles/configure_toshy/tasks/02-install.yml:37`)
+  - Why: the installer writes its udev rule, `uinput.conf` and libinput quirks with `sudo tee`/`cp`, then reads them back as the user. With our `UMASK 077` (configure_users, applied to sudo by pam_umask) they come out `0600` and it fails with `Permission denied` on the udev rule.
+  - Check: `install_udev_rules()` in `setup_toshy.py` at the pinned ref, for an explicit `chmod`/`install -m 644`. Last checked 2026-12-14 (v26.12.0): plain `tee`, no mode set.
+- **KDE wallpaper set through a D-Bus JS snippet** (`roles/configure_toshy/tasks/04-kde-wallpaper.yml:25`)
+  - Why: the colour wallpaper plugin has no CLI equivalent of `plasma-apply-wallpaperimage`.
+  - Check: Plasma release notes, or `plasma-apply-wallpaperimage --help`. Last checked 2026-11-24 (plasma-workspace `master`): its only option is `-f/--fill-mode` and it takes an image, so there's still no CLI for the colour plugin.
 
 ## configure_rtl8852bu_usb_id
 
