@@ -1,0 +1,11 @@
+---
+- name: Add Tailscale dnf repo
+  ansible.builtin.get_url:
+    url: https://pkgs.tailscale.com/stable/oracle/{{ ansible_facts['distribution_major_version'] }}/tailscale.repo
+    dest: /etc/yum.repos.d/tailscale.repo
+    mode: "0644"
+
+- name: Install Tailscale dnf
+  ansible.builtin.dnf:
+    name: tailscale
+    state: present

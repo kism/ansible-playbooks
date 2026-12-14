@@ -1,0 +1,27 @@
+---
+# ponytail: one-off cleanup of the manual install's repo (tailscale.list + keyring), remove once applied to kg-tki-ubu
+- name: Remove manually added Tailscale repo
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/tailscale.list
+    - /usr/share/keyrings/tailscale-archive-keyring.gpg
+
+- name: Add Tailscale apt repo
+  ansible.builtin.deb822_repository:
+    name: tailscale
+    types: deb
+    uris: https://pkgs.tailscale.com/stable/{{ ansible_facts['distribution'] | lower }}
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: main
+    signed_by: https://pkgs.tailscale.com/stable/{{ ansible_facts['distribution'] | lower }}/{{ ansible_facts['distribution_release'] }}.gpg
+    install_python_debian: true
+    state: present
+  register: configure_tailscale_repo
+
+- name: Install Tailscale apt
+  ansible.builtin.apt:
+    name: tailscale
+    state: present
+    update_cache: "{{ configure_tailscale_repo is changed }}"
