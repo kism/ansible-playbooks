@@ -28,4 +28,5 @@
     # Purpose specific
     - configure_concept_laptop_server
     - configure_tailscale
+    - configure_ise_guest_portal
     - configure_dev_environment

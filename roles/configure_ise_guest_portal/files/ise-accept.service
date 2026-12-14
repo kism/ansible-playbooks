@@ -1,0 +1,9 @@
+[Unit]
+Description=Accept a Cisco ISE guest wifi portal
+Documentation=file:///usr/local/bin/ise_accept.py
+
+# No [Install], started by /etc/NetworkManager/dispatcher.d/90-ise-accept when NM sees a captive portal
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ise_accept.py
+DynamicUser=true

@@ -1,0 +1,6 @@
+#!/bin/sh
+# NetworkManager dispatcher, $2 is the action. NM's connectivity check flags the ISE portal as PORTAL (or LIMITED).
+[ "$2" = connectivity-change ] || exit 0
+case "$CONNECTIVITY_STATE" in
+    PORTAL | LIMITED) exec systemctl start --no-block ise-accept.service ;;
+esac

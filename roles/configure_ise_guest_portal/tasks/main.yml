@@ -1,0 +1,25 @@
+---
+- name: Copy ISE portal accept script
+  ansible.builtin.copy:
+    src: files/ise_accept.py
+    dest: /usr/local/bin/ise_accept.py
+    mode: "0755"
+
+- name: Copy systemd service ise-accept
+  ansible.builtin.copy:
+    src: files/ise-accept.service
+    dest: /etc/systemd/system/ise-accept.service
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Copy NetworkManager dispatcher script, runs ise-accept on a captive portal
+  ansible.builtin.copy:
+    src: files/90-ise-accept
+    dest: /etc/NetworkManager/dispatcher.d/90-ise-accept
+    mode: "0755" # NM ignores dispatcher scripts writable by group or other
+
+# ponytail: one-off cleanup of the hand-run copy, remove once applied to kg-tki-ubu
+- name: Remove old ISE accept script from home
+  ansible.builtin.file:
+    path: /home/{{ homelab_my_username }}/ise_accept.py
+    state: absent
