@@ -18,11 +18,16 @@
     name: firewalld
     state: reloaded
 
+- name: Apply UDP GRO settings
+  ansible.builtin.command:
+    argv: [/etc/NetworkManager/dispatcher.d/50-tailscale-gro, eth0, up]
+  changed_when: true # Handler, only runs when the dispatcher script changed
+
 - name: Print tailscale login instructions
   ansible.builtin.debug:
     msg: |-
       If pvpn isn't on the tailnet yet, log in (waits until registered):
-        ssh -t {{ ansible_host }} sudo tailscale up --login-server=https://hs.{{ homelab_domain_external }} --hostname=kg-protonvpn --advertise-exit-node
+        ssh -t {{ ansible_host }} sudo tailscale up --login-server=https://hs.{{ homelab_domain_external }} --hostname=kg-pvpn --advertise-exit-node
       Then on hs, with the key from the printed url:
         sudo docker exec headscale headscale nodes register --user <user> --key <key>
       Then approve the exit node in headplane.

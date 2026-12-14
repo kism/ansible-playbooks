@@ -37,7 +37,7 @@
   ansible.builtin.user:
     name: "{{ item.key }}"
     uid: "{{ item.value.uid }}"
-    shell: "{{ item.value.shell }}"
+    shell: "{{ configure_users_shell_overrides[item.key] | default(item.value.shell) }}"
     create_home: false
     append: false
   with_dict: "{{ configure_users_users }}"

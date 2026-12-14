@@ -1,3 +1,5 @@
 ---
 # .zshrc from files/ for homelab_my_username, skipped when my dotfiles already manage it
 configure_users_zshrc: zshrc
+# Per-host shell for a homelab_users entry, e.g. backup_svc needs a real shell on the rsync target
+configure_users_shell_overrides: {}

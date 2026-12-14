@@ -30,6 +30,18 @@
     enabled: true
     state: started
 
+- name: Install ethtool for the UDP GRO dispatcher script
+  ansible.builtin.package:
+    name: ethtool
+    state: present
+
+- name: Copy UDP GRO NetworkManager dispatcher script
+  ansible.builtin.copy:
+    src: 50-tailscale-gro
+    dest: /etc/NetworkManager/dispatcher.d/50-tailscale-gro
+    mode: "0755"
+  notify: Apply UDP GRO settings
+
 - name: Create tailscaled drop-in directory
   ansible.builtin.file:
     path: /etc/systemd/system/tailscaled.service.d

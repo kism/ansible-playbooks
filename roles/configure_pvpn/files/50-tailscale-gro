@@ -1,0 +1,5 @@
+#!/bin/sh
+# NM dispatcher: UDP GRO forwarding for exit node throughput, https://tailscale.com/s/ethtool-config-udp-gro
+# Lives here, not in eth0.nmconnection, because PVE rewrites that file on every CT start.
+[ "$1" = eth0 ] && [ "$2" = up ] && exec ethtool -K eth0 rx-udp-gro-forwarding on rx-gro-list off
+exit 0
