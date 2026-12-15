@@ -24,6 +24,12 @@
     remote_src: true
     mode: "0755"
 
+- name: Copy lazydocker update script
+  ansible.builtin.copy:
+    src: update.sh
+    dest: /opt/lazydocker/update.sh
+    mode: "0755"
+
 # OL sudo secure_path and root's login PATH skip /usr/local/bin, /usr/bin is in every PATH
 - name: Symlink lazydocker into PATH
   ansible.builtin.file:
