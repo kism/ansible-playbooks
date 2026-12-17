@@ -2,18 +2,79 @@
 <html lang="en">
 
 <head>
-  <title>kierangee.au home</title>
+  <title>homelab.kierangee.au</title>
   <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
   <link rel="stylesheet" href="/static/zysystem.css" />
 </head>
 
 <body>
   <main>
-    <h1>kierangee.au home</h1>
-    <h2>Apps</h2>
-    <p><a href="https://auth.kierangee.au">Authenticate</a></p>
-    <h2>Links</h2>
-    <p><a href="https://kierangee.au/private">Links for authenticated users</a></p>
+    <h1>homelab.kierangee.au</h1>
+
+    <h2>Streaming Friends</h2>
+
+    <h3>Jellyfin</h3>
+    <p>Login to these with your provisioned Jellyfin account.</p>
+    <table>
+      <tr hidden>
+        <th></th>
+        <th></th>
+      </tr>
+      <tr>
+        <td><a href="https://jf.kierangee.au">Jellyfin</a></td>
+        <td>Use the webpage or download the Jellyfin smart TV/phone app,
+          connect to jf.kierangee.au, login.</td>
+      </tr>
+      <tr>
+        <td><a href="https://jsee.kierangee.au">Jellyseer</a></td>
+        <td>Request media, Movie requests are automatically approved,
+          series requests require approval.</td>
+      </tr>
+    </table>
+
+    <h3>Monitoring</h3>
+    <p>My internet can handle four simultanious users streaming 1080p. The graphics card can handle 16x 1080p transcode in realtime.</p>
+
+    <table>
+      <tr hidden>
+        <th></th>
+        <th></th>
+      </tr>
+      <tr>
+        <td><a href="https://grafana.kierangee.au/public-dashboards/f7322f4b95b9460bac8c6d961c4610f1">Grafana JF
+            Dashboard</a></td>
+        <td>See how the server is doing.</td>
+      </tr>
+    </table>
+
+    <h2>Kieran's Apps</h2>
+    <p><a href="https://cmdb.kierangee.au">Ansible Inventory CMDB</a></p>
+    <p><a href="https://cmdb-lan.kierangee.au">Ansible Inventory CMDB (LAN, network view)</a></p>
+    <p><a href="https://vic.kierangee.au">VictoriaMetrics</a></p>
+    <p><a href="https://grafana.kierangee.au">Grafana</a></p>
+    <p><a href="https://fjdash.kierangee.au">Forgejo dashboard (LAN only)</a></p>
+    <p><a href="https://homeassistant.kierangee.au">Home Assistant</a></p>
+    <p><a href="https://nodered.kierangee.au">Node-RED</a></p>
+    <p><a href="https://ringo.kierangee.au">OPNsense (ringo)</a></p>
+    <p><a href="https://kibana.kierangee.au">Kibana</a></p>
+    <p><a href="https://gba.kierangee.au">GBA</a></p>
+
+    <h2>Certificates</h2>
+
+    <h2>Proxmox, VPN access only</h2>
+    <p><a href="https://pvewill.kierangee.au:8006">pvewill</a></p>
+    <p><a href="https://pvematt.kierangee.au:8006">pvematt</a></p>
+
+    <h2>arr, VPN access only</h2>
+    <p><a href="http://yoho.kg.lan:10000">Sonarr Main</a> TV</p>
+    <p><a href="http://yoho.kg.lan:10002">Sonarr Documentary</a> TV</p>
+    <p><a href="http://yoho.kg.lan:11000">Radarr Main</a> Movies</p>
+    <p><a href="http://yoho.kg.lan:11001">Radarr HQ/4K</a> Movies</p>
+    <p><a href="http://yoho.kg.lan:11002">Radarr Documentary</a> Movies</p>
+    <p><a href="https://qbt.kierangee.au">qBittorrent</a> Client</p>
+    <p><a href="http://yoho.kg.lan:8081">SABnzbd</a> Client</p>
+    <p><a href="http://yoho.kg.lan:9696">Prowlarr</a> Arr DL client config</p>
+    <p><a href="http://kismnas.kg.lan:8585">Checkrr</a> Video file checking</p>
   </main>
 </body>
 

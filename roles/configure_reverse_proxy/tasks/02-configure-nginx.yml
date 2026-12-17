@@ -45,22 +45,19 @@
     group: root
   loop:
     - /usr/share/nginx/html/site/
-    - /usr/share/nginx/html/site/private/
 
-- name: Copy public index.html
+# ponytail: one-off cleanup, the private page moved to the homelab vhost root, delete once run on rproxy
+- name: Remove old private page dir
+  ansible.builtin.file:
+    path: /usr/share/nginx/html/site/private/
+    state: absent
+
+- name: Copy site pages
   ansible.builtin.copy:
     src: "{{ item }}"
     dest: /usr/share/nginx/html/site/{{ item | basename }}
     mode: "0664"
   with_fileglob: "files/hosts/{{ ansible_facts['hostname'] }}/public/*"
-  notify:
-    - Reload reverse proxy nginx
-
-- name: Copy private index.html
-  ansible.builtin.copy:
-    src: files/hosts/{{ ansible_facts['hostname'] }}/private/index.html
-    dest: /usr/share/nginx/html/site/private/index.html
-    mode: "0664"
   notify:
     - Reload reverse proxy nginx
 

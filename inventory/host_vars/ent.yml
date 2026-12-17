@@ -13,8 +13,8 @@ configure_users_zshrc: jumpbox.zshrc
 
 # Internal site checks, configure_telegraf 20-sites.conf. match is a string on the page after redirects, status defaults to 200
 configure_telegraf_sites:
-  - host: "{{ homelab_domain_external }}"
-    match: "{{ homelab_domain_external }} home"
+  - host: "homelab.{{ homelab_domain_external }}"
+    match: "homelab.{{ homelab_domain_external }}"
   - host: "auth.{{ homelab_domain_external }}"
     match: Allowlist App
   - host: "cmdb-lan.{{ homelab_domain_external }}"
