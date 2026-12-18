@@ -1,5 +1,5 @@
 ---
-ansible_python_interpreter: /usr/bin/python3.9
+ansible_python_interpreter: /usr/bin/python3
 proxmox_target_node: pvewill
 target_host_ip_address: 10.42.0.23
 target_host_mac_address: 6A:EB:E4:3F:3F:D5

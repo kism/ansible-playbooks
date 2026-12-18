@@ -1,5 +1,5 @@
 ---
-ansible_python_interpreter: /usr/bin/python3.9
+ansible_python_interpreter: /usr/bin/python3
 proxmox_target_node: pvematt
 target_host_ip_address: 10.42.0.6
 target_host_mac_address: BC:24:11:2B:E0:24
