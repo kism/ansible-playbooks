@@ -66,6 +66,15 @@
       register: maintenance_upgrade_ol10_distro_sync
       changed_when: "'Nothing to do' not in maintenance_upgrade_ol10_distro_sync.stdout" # Reruns after a partial run are a no-op
 
+    # The LXC template only asked dnf for basesystem, so these are all "dependency". Distro-sync removes some of what
+    # pulled them in (dhcp-client), and a later dnf autoremove would take ip, ping, openssl etc with it.
+    - name: Mark core tools as user installed
+      ansible.builtin.command:
+        argv: [dnf, mark, install, acl, bind-utils, crypto-policies-scripts, dbus-daemon, dbus-tools, ipcalc, iproute, iputils, openssl,
+               pciutils, polkit, psmisc]
+      register: maintenance_upgrade_ol10_mark
+      changed_when: "'marked as user installed' in maintenance_upgrade_ol10_mark.stdout" # Only runs on OL9, once per host
+
     - name: Show what distro-sync removed
       ansible.builtin.debug:
         msg: "{{ maintenance_upgrade_ol10_distro_sync.stdout | regex_search('Removing dependent packages:[\\s\\S]*?\\n(?=\\S)') | default('Nothing removed', true) }}"
