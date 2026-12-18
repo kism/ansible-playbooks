@@ -1,0 +1,85 @@
+---
+# ponytail: in-place OL9 -> OL10 via dnf distro-sync, unsupported by Oracle. Leapp is the supported route but can't
+# run in a container (it boots its own upgrade kernel), so this is containers only. Snapshot/backup the CT first.
+# Afterwards rerun the host's build_ playbook, it puts the OL10 repos and config in place.
+- name: Stop here on hosts already upgraded
+  when: ansible_facts['distribution_major_version'] == '10'
+  ansible.builtin.meta: end_host
+
+- name: Assert this is an OL9 container
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'OracleLinux'
+      - ansible_facts['distribution_major_version'] == '9'
+      - ansible_facts['virtualization_type'] == 'lxc'
+    fail_msg: maintenance_upgrade_ol10 only does OL9 LXC containers, use leapp for VMs and baremetal
+
+# OL10 NetworkManager dropped the ifcfg-rh plugin, Proxmox's ifcfg-eth0 would be ignored and the CT comes up with no IP
+- name: Migrate NetworkManager ifcfg profiles to keyfiles
+  ansible.builtin.command:
+    argv: [nmcli, connection, migrate]
+    removes: /etc/sysconfig/network-scripts/ifcfg-eth0
+
+- name: Remove OL9 repo files that no package owns # From the LXC template, hardcoded to OL9
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/yum.repos.d/base.repo
+    - /etc/yum.repos.d/base_latest.repo
+    - /etc/yum.repos.d/oracle-linux-ol9.repo.rpmnew
+
+# OL10 packages are signed with the same Oracle key as OL9, already in the rpmdb
+- name: Install OL10 release packages
+  ansible.builtin.command:
+    argv:
+      - dnf
+      - -y
+      - --releasever=10
+      - --disablerepo=*
+      - --repofrompath=ol10_bootstrap,https://yum.oracle.com/repo/OracleLinux/OL10/baseos/latest/{{ ansible_facts['architecture'] }}/
+      - --setopt=ol10_bootstrap.gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-oracle
+      - install
+      - oraclelinux-release-el10
+      - oracle-epel-release-el10
+    creates: /etc/yum.repos.d/oracle-linux-ol10.repo
+
+- name: Remove OL9 release packages # Takes the ol9 repo files with them
+  ansible.builtin.command:
+    argv: [rpm, -e, oraclelinux-release-el9, oracle-epel-release-el9]
+    removes: /etc/yum.repos.d/oracle-linux-ol9.repo
+
+# Only OL repos: third party repos stay on their el9 builds until the build_ playbook and maintenance_update catch up.
+# async so the transaction survives the controller dying, e.g. when running from the container being upgraded.
+- name: Distro-sync to OL10
+  ansible.builtin.command:
+    argv:
+      - dnf
+      - -y
+      - --releasever=10
+      - --disablerepo=*
+      - --enablerepo=ol10_baseos_latest,ol10_appstream,ol10_codeready_builder,ol10_u*_developer_EPEL
+      - distro-sync
+      - --allowerasing
+  async: 7200
+  poll: 30
+  register: maintenance_upgrade_ol10_distro_sync
+  changed_when: "'Nothing to do' not in maintenance_upgrade_ol10_distro_sync.stdout" # Reruns after a partial run are a no-op
+
+- name: Show what distro-sync removed
+  ansible.builtin.debug:
+    msg: "{{ maintenance_upgrade_ol10_distro_sync.stdout | regex_search('Removing dependent packages:[\\s\\S]*?\\n(?=\\S)') | default('Nothing removed', true) }}"
+
+- name: Reboot into OL10 # Kills the playbook if the controller is this container, everything above is done by then
+  ansible.builtin.reboot:
+
+- name: List leftover el9 packages # Third party repos, or nothing in OL10 replaces them
+  ansible.builtin.command:
+    argv: [rpm, -qa, "*.el9*"]
+  register: maintenance_upgrade_ol10_leftovers
+  changed_when: false # Just getting info
+  check_mode: false # read-only
+
+- name: Show leftover el9 packages
+  ansible.builtin.debug:
+    var: maintenance_upgrade_ol10_leftovers.stdout_lines

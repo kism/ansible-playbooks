@@ -1,0 +1,12 @@
+---
+# Snapshot/backup the CT first, then rerun the host's build_ playbook afterwards.
+# ansible-playbook maintenance_upgrade_ol10.yml -i inventory/main.yml
+# hosts is one CT on purpose, swap it per host so nothing gets upgraded without its backup
+
+- name: Upgrade Oracle Linux 9 containers to 10 in place
+  hosts: code
+  gather_facts: false
+  become: true
+  roles:
+    - maintenance_gather_facts
+    - maintenance_upgrade_ol10
