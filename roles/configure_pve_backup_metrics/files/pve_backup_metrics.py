@@ -8,7 +8,7 @@ Metrics, all labelled with node:
   pve_backup_newest_timestamp_seconds{job,storage,vmid,name}  0 = expected but no backup found
   pve_backup_newest_size_bytes{job,storage,vmid,name}
   pve_backup_job_enabled{job,storage}
-  pve_backup_job_ok{job}                                      last run's result was OK
+  pve_backup_job_ok{job}                                      last run's result was OK, absent while running
   pve_backup_job_last_start_timestamp_seconds{job}            0 = never ran
   pve_backup_storage_used_ratio{storage}
   pve_backup_storage_active{storage}
@@ -60,6 +60,13 @@ def upid_start(upid: str) -> int:
     return int(upid.split(":")[4], 16)
 
 
+def job_ok(state: dict[str, Any]) -> int | None:
+    """Last run's result, None while running, PVE drops the old result when a run starts."""
+    if state.get("state") in ("starting", "started"):
+        return None
+    return int(state.get("msg") == "OK")
+
+
 def expected_vmids(job: dict[str, str], local_guests: set[int]) -> set[int]:
     """Guests this node should back up for the job, vzdump only touches guests on its own node."""
     if job.get("all") == "1":
@@ -98,7 +105,8 @@ def collect() -> list[str]:
 
         state_file = Path(f"/var/lib/pve-manager/jobs/vzdump-{job_id}.json")
         state = json.loads(state_file.read_text()) if state_file.exists() else {}
-        lines.append(metric("pve_backup_job_ok", int(state.get("msg") == "OK"), job=job_id))
+        if (ok := job_ok(state)) is not None:
+            lines.append(metric("pve_backup_job_ok", ok, job=job_id))
         upid = state.get("upid", "")
         lines.append(metric("pve_backup_job_last_start_timestamp_seconds", upid_start(upid) if upid else 0, job=job_id))
 
@@ -147,6 +155,8 @@ def self_test() -> None:
     assert expected_vmids(jobs["backup-a"], {100, 101}) == {100}  # 105 lives on the other node
     assert expected_vmids(jobs["backup-b"], {100, 101, 102}) == {100, 102}
     assert upid_start("UPID:pvewill:002FF2E6:05CEEFD4:6A0A0222:vzdump::root@pam:") == 0x6A0A0222
+    assert job_ok({"state": "started"}) is None and job_ok({"state": "starting"}) is None
+    assert job_ok({"state": "stopped", "msg": "OK"}) == 1 and job_ok({"state": "stopped", "msg": "job errors"}) == 0
     assert metric("m", 1, name='a"b') == f'm{{node="{NODE}",name="a\\"b"}} 1'
     print("self-test ok")
 

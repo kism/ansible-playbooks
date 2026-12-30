@@ -2,7 +2,7 @@
 
 set -e
 
-partition_list=(Quina Blank Beatrix Steiner)
+partition_list=(Quina Beatrix Steiner)
 
 # region /srv
 echo -- /srv
@@ -48,7 +48,6 @@ chown -R qbtuser:qbtuser /srv/Quina/downloads
 chown -R qbtuser:content_public /srv/Beatrix/downloads
 
 
-chown -R root:root /srv/Blank
 chown -R root:root /srv/Steiner
 
 # endregion

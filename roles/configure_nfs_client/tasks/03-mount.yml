@@ -25,7 +25,7 @@
       Where=/mnt/{{ item.key }}
       Type=nfs
       TimeoutSec=5s
-      Options=vers=3,tcp,timeo=60,soft
+      Options=vers=3,tcp,timeo=600,soft
 
       [Install]
       WantedBy=multi-user.target

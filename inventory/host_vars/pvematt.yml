@@ -11,9 +11,6 @@ nfs_client_mounts:
   Quina:
     host: pvewill.kg.lan
     share: /srv/Quina
-  Blank:
-    host: pvewill.kg.lan
-    share: /srv/Blank
 nfs_server_exports: |-
   /srv/Amarant/backups pvewill.kg.lan(rw,sync,no_subtree_check,no_root_squash) pvematt.kg.lan(rw,sync,no_subtree_check,no_root_squash)
   /srv/Amarant         pvewill.kg.lan(rw,sync,no_subtree_check,no_root_squash) x230t.kg.lan(rw,sync,no_subtree_check,no_root_squash) kmbp.kg.lan(rw,sync,no_subtree_check,no_root_squash)
