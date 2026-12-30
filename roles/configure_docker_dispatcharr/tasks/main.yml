@@ -14,6 +14,7 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Apply dispatcharr compose file
 
 - name: Copy firewalld service files for dispatcharr
   ansible.builtin.copy:
@@ -41,16 +42,23 @@
     state: enabled
     immediate: true
 
-- name: Allow AceReStreamer through firewall
-  ansible.posix.firewalld:
-    service: acerestreamer
-    permanent: true
-    state: enabled
-    immediate: true
-
 - name: Allow Prometheus Exporter
   ansible.posix.firewalld:
     service: prometheus-exporter
     permanent: true
     state: enabled
     immediate: true
+
+# ponytail: one-off cleanup of AceReStreamer (its container goes as a compose orphan), delete both tasks once run on stream
+- name: Remove AceReStreamer from firewall
+  ansible.posix.firewalld:
+    service: acerestreamer
+    permanent: true
+    state: disabled
+    immediate: true
+
+- name: Remove AceReStreamer firewalld service file
+  ansible.builtin.file:
+    path: /etc/firewalld/services/acerestreamer.xml
+    state: absent
+  notify: Reload firewalld
