@@ -21,6 +21,9 @@ Run
 Run without server onboarding block
 `ansible-playbook build_ent.yml -i inventory/main.yml --extra-vars "skip_onboard=true"`
 
+Check that mounts, containers and services came back after a reboot (`maintenance_update.yml` runs it last)
+`ansible-playbook audit_post_patch.yml -i inventory/main.yml`
+
 ## Scripts
 
 `scripts/` holds the helpers. `audit/audit_<thing>.py` scripts check the repo (most run in CI, see `.github/workflows/`), `ci` runs everything CI runs locally, `plan` is a drift check (`--check --diff` on the builds), `bws_push.py` adds or updates a secret and prints the inventory line (prompts for a write token), `loadcreds` prompts for and exports `BWS_ACCESS_TOKEN`:

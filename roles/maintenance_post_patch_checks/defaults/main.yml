@@ -1,0 +1,7 @@
+---
+# Units that are allowed to be failed, one good reason each
+maintenance_post_patch_checks_ignored_units:
+  - low-memory-monitor.service # Desktop package on yoho, can't work in a CT
+  - rtkit-daemon.service # Desktop package on yoho, can't work in a CT
+
+maintenance_post_patch_checks_retries: 12

@@ -26,3 +26,7 @@
     api_key: "{{ secret_opnsense_api_key }}"
     api_secret: "{{ secret_opnsense_api_secret }}"
     target: "unbound"
+
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true

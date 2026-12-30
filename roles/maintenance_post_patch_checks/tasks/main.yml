@@ -1,0 +1,38 @@
+---
+# Report only, see files/post_patch_checks.sh for what gets checked
+
+- name: Wait for the host to be back
+  ansible.builtin.wait_for_connection:
+    timeout: 300
+
+# "<source> <path>" lines. PVE hosts from nfs_client_mounts, CTs from their mpN bind mounts
+- name: Work out the expected mounts from the inventory
+  ansible.builtin.set_fact:
+    maintenance_post_patch_checks_mounts: >-
+      {{ (nfs_client_mounts | default({})).keys() | map('regex_replace', '^(.*)$', '/mnt/\1 /mnt/\1') | list
+         + (proxmox_ct_conf_extra | default([]) + proxmox_ct_features | default([]))
+         | select('match', '^mp\d+: ')
+         | map('regex_replace', '^mp\d+: ([^,]+),(?:.*,)?mp=([^,]+).*$', '\1 \2') | list }}
+
+- name: Check mounts, containers and failed units
+  ansible.builtin.script:
+    cmd: post_patch_checks.sh
+  environment:
+    EXPECTED_MOUNTS: "{{ maintenance_post_patch_checks_mounts | join('\n') }}"
+    COMPOSE_PATHS: "{{ docker_compose_paths | default([]) | join('\n') }}"
+    IGNORED_UNITS: "{{ maintenance_post_patch_checks_ignored_units | join('\n') }}"
+  register: maintenance_post_patch_checks_result
+  check_mode: false # Read only
+  changed_when: false # Read only
+  until: maintenance_post_patch_checks_result.stdout | trim | length == 0
+  retries: "{{ maintenance_post_patch_checks_retries }}" # Containers and healthchecks need a bit after boot
+  delay: 10
+  failed_when: false # The assert below reports everything at once
+
+- name: Report anything that didn't come back
+  ansible.builtin.assert:
+    that:
+      - maintenance_post_patch_checks_result.rc == 0
+      - maintenance_post_patch_checks_result.stdout | trim | length == 0
+    fail_msg: "{{ maintenance_post_patch_checks_result.stdout_lines or [maintenance_post_patch_checks_result.stderr] }}" # No stdout means the script itself broke
+    success_msg: "{{ maintenance_post_patch_checks_mounts | length }} mounts, {{ docker_compose_paths | default([]) | length }} compose projects, no failed units"

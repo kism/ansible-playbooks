@@ -5,3 +5,11 @@
     pkg: hd-idle
     state: present
   when: ansible_facts["pkg_mgr"] == 'apt'
+
+# START_HD_IDLE=false in /etc/default/hd-idle, so it exits right away and Restart=always loops it until it fails
+- name: Keep hd-idle off on the PVE hosts
+  ansible.builtin.systemd_service:
+    name: hd-idle
+    enabled: false
+    state: stopped
+  when: "'proxmoxhosts' in group_names"

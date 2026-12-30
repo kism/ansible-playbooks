@@ -52,6 +52,16 @@
     path: /usr/share/nginx/html/site/private/
     state: absent
 
+# ponytail: one-off cleanup, ansibleinventorycmdb runs in docker on vic now, delete once run on rproxy
+- name: Remove old ansibleinventorycmdb unit
+  ansible.builtin.file:
+    path: /etc/systemd/system/{{ item }}
+    state: absent
+  loop:
+    - ansibleinventorycmdb.service
+    - multi-user.target.wants/ansibleinventorycmdb.service
+  notify: Reload systemd
+
 - name: Copy site pages
   ansible.builtin.copy:
     src: "{{ item }}"

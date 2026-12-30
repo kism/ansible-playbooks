@@ -1,0 +1,10 @@
+---
+# Did everything come back after a reboot? Changes nothing. Last step of maintenance_update.yml, or on its own:
+# ansible-playbook audit_post_patch.yml -i inventory/main.yml
+
+- name: Check that hosts came back properly
+  hosts: proxmoxvms, proxmoxhosts, baremetal
+  gather_facts: false
+  become: true
+  roles:
+    - maintenance_post_patch_checks

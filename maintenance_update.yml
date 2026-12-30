@@ -42,3 +42,6 @@
 #   become: true
 #   roles:
 #     - configure_nvidia_driver
+
+- name: Check that everything came back
+  ansible.builtin.import_playbook: audit_post_patch.yml

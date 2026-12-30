@@ -3,7 +3,7 @@
   ansible.builtin.stat:
     path: "{{ item }}"
   loop:
-    - /usr/local/bin/uv # configure_uv symlink
+    - /opt/uv/uv # configure_uv install
     - /usr/bin/uv # package manager install
   register: maintenance_update_packages_uv_stat
 
@@ -12,9 +12,9 @@
   vars:
     maintenance_update_packages_uv_bin: "{{ maintenance_update_packages_uv_stat.results | selectattr('stat.exists') | map(attribute='item') | first | default('') }}"
   block:
-    # Package manager installs are updated by the package manager, only self update the configure_uv install
+    # Self update only works on installer script installs, i.e. configure_uv, anything else is updated by whatever installed it
     - name: Self update uv
-      when: maintenance_update_packages_uv_bin == "/usr/local/bin/uv"
+      when: maintenance_update_packages_uv_bin == "/opt/uv/uv"
       ansible.builtin.command:
         argv: ["{{ maintenance_update_packages_uv_bin }}", "self", "update"]
       register: maintenance_update_packages_uv_self_update

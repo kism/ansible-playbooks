@@ -11,6 +11,8 @@
   ansible.builtin.set_fact:
     configure_nfs_client_after_nfs_server: "nfs-server.service"
 
+# TimeoutSec has to outlast mount.nfs's own 2 minutes of retries. Both PVE hosts reboot together when patching
+# and mount each other, with 5s the first one up gave up before the other's nfs-server had started
 - name: Copy systemd mount files nfs
   ansible.builtin.copy:
     dest: /etc/systemd/system/mnt-{{ item.key }}.mount
@@ -24,13 +26,26 @@
       What={{ item.value.host }}:{{ item.value.share }}
       Where=/mnt/{{ item.key }}
       Type=nfs
-      TimeoutSec=5s
+      TimeoutSec=150s
       Options=vers=3,tcp,timeo=600,soft
 
       [Install]
       WantedBy=multi-user.target
     mode: "0644"
   with_dict: "{{ nfs_client_mounts }}"
+  notify: Reload systemd
+
+# ponytail: one-off cleanup of mounts that are gone from nfs_client_mounts, delete once run on pvematt
+- name: Remove old nfs mount units
+  ansible.builtin.file:
+    path: /etc/systemd/system/{{ item }}
+    state: absent
+  loop:
+    - mnt-Marcus.mount
+    - multi-user.target.wants/mnt-Marcus.mount
+    - multi-user.target.wants/mnt-Quale.mount
+    - multi-user.target.wants/mnt-backups.mount
+  when: inventory_hostname == 'pvematt' # pvewill really does mount backups
   notify: Reload systemd
 
 - name: Flush handlers

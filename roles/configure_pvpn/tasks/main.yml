@@ -130,3 +130,13 @@
     src: /opt/pvpn-select/pvpn_select.py
     dest: /usr/local/bin/pvpn-select
     state: link
+
+# ponytail: one-off cleanup of the docker compose version of this, delete once run on pvpn
+- name: Remove old pvpn docker unit
+  ansible.builtin.file:
+    path: /etc/systemd/system/{{ item }}
+    state: absent
+  loop:
+    - pvpn.service
+    - multi-user.target.wants/pvpn.service
+  notify: Reload systemd
