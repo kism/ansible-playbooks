@@ -195,6 +195,9 @@ Things that work around someone else's bug or limitation. Check each one now and
 - **LXC uptime read from `/proc/uptime` with `inputs.file`** (`roles/configure_telegraf/templates/telegraf.d/15-telegraf-common.conf:12`, added 2026-12-10)
   - Why: gopsutil's LXC check needs `/proc/1/environ` (root-only) or "lxc" in `/proc/self/cgroup` (not there on cgroup v2), so inside a container `system_uptime` reports the PVE host's uptime from `btime` in `/proc/stat`.
   - Check: on a recently restarted CT, drop the block and compare `system_uptime` with `cat /proc/uptime`. Last checked 2026-12-10 on ent (telegraf 1.40.4): 318s from `/proc/uptime`, 4.5 weeks from telegraf.
+- **NVMe second temperature sensor ignored on pvewill** (`roles/configure_telegraf/files/sensors_nvme_pvewill.conf`, added 2027-01-02)
+  - Why: the Crucial P2 (CT500P2SSD8, firmware P2CR048) rejects threshold reads for its second sensor and logs each one as an error, so `inputs.sensors` added 720 an hour to the NVMe error count.
+  - Check: `cat /sys/class/nvme/nvme0/hwmon*/temp2_max` on pvewill. If it prints a value instead of `Input/output error`, or the drive has been replaced, remove it. Last checked 2027-01-02: still `Input/output error`.
 
 ## configure_toshy
 

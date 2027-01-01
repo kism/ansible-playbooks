@@ -65,6 +65,15 @@
     mode: "0755"
   when: configure_telegraf_configs['20-btrfs.conf']
 
+# Add files/sensors_nvme_<inventory_hostname>.conf for a host that needs it.
+# sensors reads its config on every run, no restart needed
+- name: Copy the host's NVMe sensors config, if it has one
+  ansible.builtin.copy:
+    src: "sensors_nvme_{{ inventory_hostname }}.conf"
+    dest: /etc/sensors.d/nvme.conf
+    mode: "0644"
+  when: (role_path ~ '/files/sensors_nvme_' ~ inventory_hostname ~ '.conf') is file # checked on the controller
+
 # ponytail: one-off cleanup, btrfs stats used to get applied to guests. Remove once run on myr.
 - name: Remove btrfs stats script and sudoers rule from guests
   ansible.builtin.file:
